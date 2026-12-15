@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.4.0](https://github.com/bodharma/belfort/releases/tag/v0.4.0) · 2026-12-15 16:47 UTC
+
+- Discovery and BPMN mapping now run together. Spoken decisions, branches, loops and corrections update the map automatically. Download the BPMN file after the call.
+- Give the Solutions Manager a cited handoff covering the decision, operating rule, sample, owner, demo input and expected result.
+- Save reviewed calls on the sales laptop, compare earlier quotes by customer and import up to eight prior handoffs. Daily briefs summarize local call history.
+- The floating panel suggests follow-ups using the operations playbook and earlier customer conversations. Reps can revisit a topic or hold a question during the call.
+- Preview the workflow before installation with a narrated walkthrough, captioned GIF and downloadable examples.
+
 ## [v0.3.0](https://github.com/bodharma/belfort/releases/tag/v0.3.0) · 2026-12-15 15:23 UTC
 
 - Live process maps show exclusive and parallel BPMN gateways. When the customer leaves a route unclear, the rep sees a clarification question and the map keeps that route open.

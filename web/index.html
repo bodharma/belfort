@@ -2,30 +2,45 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Belfort call workspace</title><link rel="stylesheet" href="/style.css">
 <main>
-<header><h1>Call workspace</h1><a href="/" target="_blank" rel="noopener">New call ↗</a></header>
-<section aria-labelledby="setupTitle"><h2 id="setupTitle">Before the call</h2>
-<p id="panelHint">Open the floating panel, then return to your meeting. Your next question stays in view.</p>
-<div class="controls"><label>Call type <select id="mode"><option value="discovery">Sales discovery</option><option value="mapping">Process mapping</option></select></label>
-<label id="sampleTopic" hidden>Practice example <select id="example"><option value="exclusive">Approval or rejection</option><option value="parallel">Two teams work independently</option><option value="unknown">Routing still unclear</option></select></label>
-<button id="float">Open call panel</button><button id="sample">Try sample call</button></div>
-<details><summary>Call setup</summary><label>First transcription provider
-<select id="first"><option>AssemblyAI</option><option>Deepgram</option></select></label>
-<p><label>Prior handoff <input type="file" id="prior" accept=".md,text/markdown"></label></p><pre id="priorText"></pre></details>
+<header><h1>Belfort</h1><a id="newCall" hidden href="/" target="_blank" rel="noopener">New call ↗</a></header>
+<section id="setupCard" aria-labelledby="setupTitle"><h2 id="setupTitle">Before the call</h2>
+<p id="panelHint">Keep your next question beside the meeting. Start listening after everyone agrees.</p>
+<div class="controls"><button id="float">Open call panel</button></div>
+<details id="contextOptions"><summary>Add customer or prior handoffs</summary>
+<p><label>Customer ID <input id="customer" maxlength="96" placeholder="Customer ID or domain" autocomplete="off"></label>
+<label>Stage <input id="stage" maxlength="80" placeholder="Optional"></label></p>
+<p id="lastCall" role="status" hidden></p>
+<details id="pastPack" hidden><summary>Open the last context pack</summary><pre id="pastFields"></pre><div id="pastMap"></div></details>
+<details id="compareCalls" hidden><summary>Compare this need with earlier calls</summary>
+<div id="callComparison" aria-live="polite"></div></details>
+<p><label>Prior handoffs <input type="file" id="prior" multiple accept=".md,text/markdown"></label><br><small>Select up to 8 Markdown handoffs for this customer.</small></p><pre id="priorText"></pre></details>
+<details id="settings"><summary>Settings</summary><p><label>First transcription provider
+<select id="first"><option>AssemblyAI</option><option>Deepgram</option></select></label></p>
+</details>
 </section>
-<div id="dock"><section class="live" id="callPanel" aria-label="Call companion">
+<div id="dock" hidden><section class="live" id="callPanel" aria-label="Call companion">
 <div class="liveBody"><p id="status" role="status">Ready to capture</p>
 <div class="questionNav"><h2>Next question</h2><div id="choices" role="group" aria-label="Question choices" hidden>
 <button id="prevQ" aria-label="Previous question" title="Previous question">‹</button>
 <span id="position"></span><button id="nextQ" aria-label="Next question" title="Next question">›</button></div></div><p id="question" aria-live="polite" aria-atomic="true">Waiting for the conversation.</p>
+<div id="repMemory" hidden><details id="memoryDetails"><summary id="memoryStatus">Customer history</summary><label id="topicPicker" hidden>Topic <select id="historyTopic"><option value="">Follow live conversation</option></select></label><div id="memoryEvidence"></div></details>
+<div class="memoryActions"><button id="asked" aria-pressed="false">Mark asked</button><button id="helpful" aria-pressed="false">Useful question</button></div><small id="askedLog"></small></div>
+<p id="mapUpdate" hidden></p>
 <p id="issue" role="status" hidden></p></div>
 <div class="panelBar"><button id="hold" aria-pressed="false" disabled>Hold question</button>
-<button id="start">Start capture</button><button id="stop" hidden disabled>Stop capture</button><button id="review" hidden>Review handoff</button></div>
+<button id="start">Start capture</button><button id="stop" hidden disabled>Stop capture</button><button id="panelMap" hidden>Open customer map</button><button id="review" hidden>Review handoff</button></div>
 </section></div>
-<section id="mapSection" hidden><header><h2>Draft process map</h2><button id="shareMap">Open customer map</button></header>
-<p>Share the customer map tab in your meeting.</p><div id="repMap"></div></section>
-<section><h2 id="handoffTitle" tabindex="-1">Handoff draft</h2><dl><dt>Customer need</dt><dd id="need">Open</dd><dt>Agreed action</dt><dd id="action">Open</dd></dl>
-<details><summary>Correct a source</summary><label>Need <select id="fixNeed"></select></label> <label>Action <select id="fixAction"></select></label></details>
+<section id="mapSection" hidden><header><h2>BPMN process map</h2><button id="shareMap">Open customer map</button></header>
+<p>Updated from the customer’s description.</p><div id="repMap"></div></section>
+<section id="handoffSection" hidden><h2 id="handoffTitle" tabindex="-1">Solutions Manager context pack</h2><dl><dt>Customer need</dt><dd id="need">Open</dd><dt>Agreed action</dt><dd id="action">Open</dd></dl>
+<details id="mapReview" hidden><summary>Attach a customer reply (optional)</summary>
+<label>Map step <select id="reviewStep"></select></label>
+<label>Customer’s reply <select id="reviewQuote"></select></label>
+<div class="controls"><button id="confirmStep">Confirmed</button><button id="correctStep">Corrected</button></div>
+<p id="reviewReceipt" role="status"></p></details>
+<dl id="packFields"></dl><div id="reviewLog"></div>
+<details><summary>Correct a source</summary><label>Need <select id="fixNeed"></select></label> <label>Action <select id="fixAction"></select></label><div id="packEdits"></div></details>
 <div id="sequence"><h3>Reported workflow</h3><div id="steps">Awaiting evidence of ordered steps.</div></div>
-<p id="analysis" role="status"></p><div class="controls"><button id="refresh" disabled>Refresh draft</button><button id="save" disabled>Save Markdown handoff</button></div></section>
-<section><h2>Transcript evidence</h2><ol id="turns"></ol></section>
+<p id="analysis" role="status"></p><div class="controls"><button id="refresh" disabled>Refresh draft</button><label id="lateCustomer" hidden>Save under customer <input id="saveCustomer" maxlength="96" placeholder="Customer ID or domain"></label><button id="saveHistory" hidden>Save to customer history</button><span id="saveStatus" role="status"></span><button id="saveBpmn" hidden>Download BPMN map</button><button id="save" disabled>Save Markdown handoff</button></div></section>
+<details id="transcript" hidden><summary>Transcript evidence</summary><ol id="turns"></ol></details>
 </main><script src="/map.js"></script><script type="module" src="/app.js"></script></html>
