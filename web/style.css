@@ -1,0 +1,28 @@
+:root{color-scheme:light dark;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;color:#1b352f;background:#f2f5ef}
+*{box-sizing:border-box}main{max-width:54rem;margin:2rem auto;padding:0 1.2rem}header,.controls{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.045em}h2,h3{margin:.2rem 0 .7rem}h3{font-size:1rem}section,details{padding:1.15rem 1.35rem;margin:.8rem 0;background:#fff;border:1px solid #ced9cb;border-radius:.65rem}button,select{font:inherit;border:1px solid #9aafa0;border-radius:.3rem;padding:.45rem .7rem;background:white;color:#193e34}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}#start{background:#215a48;color:white}label,dt{font-weight:600}select{margin-left:.3rem}a{color:#145c49}#question{font-size:1.4rem}dd{margin:0 0 .8rem}p,ol{margin:.6rem 0}li{margin:.4rem 0}time,small{color:#425b50}pre{max-height:22rem;overflow:auto;white-space:pre-wrap}summary{cursor:pointer}details input{margin-top:.7rem}.mapstep{border:1px solid #adc1b4;background:#edf5ee;padding:.4rem .8rem;display:block;width:fit-content}.arrow{padding-left:1rem}*:focus-visible{outline:3px solid #e5991e;outline-offset:3px}
+[hidden]{display:none!important}
+:root{color-scheme:light}
+#float{background:#215a48;border-color:#215a48;color:white}
+button{min-height:40px}
+.live{border-top:3px solid #286650;padding:0;overflow:hidden}
+.liveBody{padding:1rem 1.25rem;overflow:auto;min-height:0;overflow-wrap:anywhere}
+.live h2{font-size:.875rem;letter-spacing:.015em}
+#status{color:#33574c;font-size:.86rem;margin:0 0 .65rem}
+#question{font-size:clamp(1.05rem,3.8vw,1.35rem);line-height:1.35;margin:.25rem 0 0}
+#issue{color:#784100;font-size:.86rem;margin-bottom:0}
+.panelBar{padding:.5rem 1rem;display:flex;gap:.45rem;align-items:center;justify-content:space-between;border-top:1px solid #d6e0d7;background:#f8faf6;flex-wrap:wrap}
+.panelBar button{font-size:.9rem}
+#hold[aria-pressed=true]{background:#e2eee6;border-color:#41705b}
+#stop{border-color:#a96b5e;color:#722e25}
+.floating{margin:0;background:#fff}
+.floating .live{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh;border:0;border-radius:0;margin:0}
+.floating .liveBody{padding:.8rem 1rem}
+select{max-width:100%}#panelHint{max-width:48rem}
+/* On supported desktops live capture starts inside the floating companion. */
+.panel-available #start{display:none}
+
+.questionNav,.questionNav [role=group]{display:flex;align-items:center;gap:.45rem}
+.questionNav{justify-content:space-between}
+.questionNav h2{margin:0}
+.questionNav button{min-width:40px;padding:0 .4rem;font-size:1.45rem;line-height:1}
+#position{font-variant-numeric:tabular-nums;font-size:.85rem}
