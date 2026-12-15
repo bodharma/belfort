@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.5.0](https://github.com/bodharma/belfort/releases/tag/v0.5.0) · 2026-12-15 17:29 UTC
+
+- Receive a cited company passage and an earlier customer quote from a paraphrased live question. The rep can see how the local model turns that evidence into a follow-up.
+- Retrieve a scheduled customer’s handoff across two rep workspaces through the reference data-lake API. Review question usage and feedback by call type and stage.
+- Sync approved documents and meeting transcripts into a separate local vector database. Daily comparisons link related passages across meetings. Rep reports show the selected account’s evidence.
+- Watch 18 standalone narrated guides or the full walkthrough. Explore the implemented data flows and planned pilot work. [Video guides](https://bodharma.github.io/belfort/) · [Architecture](docs/architecture.md) · [Roadmap](docs/roadmap.md)
+
 ## [v0.4.0](https://github.com/bodharma/belfort/releases/tag/v0.4.0) · 2026-12-15 16:47 UTC
 
 - Discovery and BPMN mapping now run together. Spoken decisions, branches, loops and corrections update the map automatically. Download the BPMN file after the call.

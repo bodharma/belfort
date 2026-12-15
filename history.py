@@ -125,7 +125,18 @@ def reviewed(data):
         if not isinstance(item, dict):
             raise ValueError("Invalid helpful question.")
         signals.append({"question": short(item.get("question"), 500), "topic": short(item.get("topic"), 1600)})
-    return {"id": call_id, "date": date.astimezone(timezone.utc).isoformat(), "mode": mode, "stage": short(data.get("stage", ""), 80),
+    exposures = data.get("exposures", [])
+    if not isinstance(exposures, list) or len(exposures) > 256:
+        raise ValueError("Invalid question measurements.")
+    measured = {}
+    for item in exposures:
+        if not isinstance(item, dict) or any(type(item.get(k)) is not bool for k in ("asked","useful","company")):
+            raise ValueError("Invalid question measurement.")
+        q = short(item.get("question"), 500)
+        if q:
+            measured[q.casefold()] = dict(question=q,topic=short(item.get("topic",""),1600),
+                                          **{k:item[k] for k in ("asked","useful","company")})
+    return {"exposures":list(measured.values()), "id": call_id, "date": date.astimezone(timezone.utc).isoformat(), "mode": mode, "stage": short(data.get("stage", ""), 80),
             "turns": turns, **refs, "next": short(data.get("next", ""), 500),
             "helpful": signals, **pack_record(data, turns)}
 

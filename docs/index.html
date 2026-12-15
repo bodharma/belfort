@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belfort video guides</title>
+<style>
+  :root{font:17px/1.5 system-ui,sans-serif;color:#16382e;background:#f6f7f1}
+  main{max-width:62rem;margin:2rem auto;padding:0 1rem}
+  h1{font-size:clamp(2rem,4vw,3rem);margin-bottom:.4rem} h2{margin-bottom:.35rem}
+  select{display:block;width:100%;max-width:36rem;padding:.6rem;font:inherit}
+  video{display:block;background:#10362e;width:100%;border-radius:.5rem}
+  a{color:#185b46} nav{display:flex;flex-wrap:wrap;gap:1.5rem;margin-top:1rem}
+</style>
+<main>
+<h1>Belfort video guides</h1>
+<label for="guide">Choose a task</label>
+<select id="guide">
+<option value="walkthrough" data-help="Follow a sales call from the first question through the process map, handoff and daily report.">Full walkthrough</option>
+<option value="capture" data-help="Open the floating panel in desktop Chrome. After verbal agreement, share the meeting tab with audio, allow the microphone and look for Live.">Start capture</option>
+<option value="history" data-help="Select the same customer and compare earlier calls. For a file handoff, select up to eight Markdown files together. Check the names and opening question.">Prepare with prior handoffs</option>
+<option value="questions" data-help="Use the arrows, hold a question while asking it and resume updates. Mark a suggestion useful when it helps.">Browse and hold a question</option>
+<option value="fallback" data-help="Watch for the alternate provider to connect. Ask the speaker to repeat any detail lost during the gap.">Handle a transcription interruption</option>
+<option value="company-lookup" data-help="Expand Company sources found, read the cited rule and ask the suggested question. The panel tracks when you ask it aloud.">Look up a company rule</option>
+<option value="live" data-help="Let the customer describe the issue in their own words. Open the sources and compare the company guidance with the earlier account quote.">Find a policy and a past meeting from a paraphrase</option>
+<option value="generated-question" data-help="Inspect how a dispatch rule and a live customer turn produce a new follow-up when the guide has no prepared question.">Use a question generated from prose</option>
+<option value="approval-loop" data-help="Ask where a rejected request goes. Follow both labelled outcomes and the return to review.">Map an approval, rejection and return loop</option>
+<option value="parallel-correction" data-help="When the customer corrects the order, let them explain. Watch the parallel split become a sequence.">Map parallel work and a spoken correction</option>
+<option value="unclear-route" data-help="Use the suggested question to distinguish a choice, independent work and a required order.">Clarify an uncertain route</option>
+<option value="share" data-help="Choose Open customer map and present that tab. Keep the rep panel for questions and evidence.">Share the customer map</option>
+<option value="bpmn-export" data-help="After the call, select Download BPMN map. Open the file in a BPMN tool and check the roles and connections.">Export the BPMN model</option>
+<option value="handoff" data-help="Identify the decision, sample owner, promise and expected demo result. Follow each citation to the customer’s words.">Read the Solutions Manager context pack</option>
+<option value="review" data-help="Stop capture, check the evidence and correct a source if needed. Save to shared customer history or export Markdown.">Review, correct and save the handoff</option>
+<option value="scheduled-handover" data-help="Open the next rep’s workspace, check the scheduled customer and read the last handoff before joining.">Take over a scheduled customer call</option>
+<option value="team-feedback" data-help="Open Team discovery report. Compare displayed, asked and useful questions. See how prior feedback can change the next prepared question.">Review question usage and ranking</option>
+<option value="daily" data-help="Read the paired evidence for a candidate recurring issue. The team view limits quotes to the selected account. The archive operator can inspect both citations.">Compare related meetings</option>
+<option value="ops" data-help="On the configured service host, start the worker, run an immediate sync and inspect the archive report.">Refresh the archive and read its report</option>
+</select>
+<h2 id="heading">Full walkthrough</h2>
+<p id="help"></p>
+<video id="player" controls playsinline preload="metadata" aria-labelledby="heading"></video>
+<nav><a id="download" href="call-walkthrough.mp4" download>Download video</a>
+<a href="walkthrough.html">Walkthrough chapters</a>
+<a href="https://github.com/bodharma/belfort/blob/v0.5.0/docs/architecture.md">Architecture diagrams</a></nav>
+</main>
+<script>
+const menu=document.querySelector('#guide'), player=document.querySelector('#player');
+function show(){
+  const requested=location.hash.slice(1);
+  menu.value=[...menu.options].some(o=>o.value===requested) ? requested : 'walkthrough';
+  const option=menu.selectedOptions[0];
+  document.querySelector('#heading').textContent=option.textContent;
+  document.querySelector('#help').textContent=option.dataset.help;
+  player.src=menu.value==='walkthrough' ? 'call-walkthrough.mp4' : 'guides/'+menu.value+'.mp4';
+  document.querySelector('#download').href=player.src;
+}
+menu.addEventListener('change',()=>{location.hash=menu.value;});
+window.addEventListener('hashchange',show);
+show();
+</script>
+</html>

@@ -18,7 +18,7 @@ function packOpener() {
 function showQuestion() {
   if (!held) {
     const past = historySuggestion();
-    const suggested = [packOpener(), draft.map?.nodes?.length ? draft.mapQuestion : "", draft.history_question ? past : "", draft.question, past,
+    const suggested = [packOpener(), window.BelfortTeam?.question(), draft.map?.nodes?.length ? draft.mapQuestion : "", draft.history_question ? past : "", draft.question, past,
       ...(draft.question ? draft.alternatives || [] : [...openerQuestions, previousOpener])];
     const seen = new Set();
     questions = suggested.filter(text => {
@@ -35,7 +35,12 @@ function showQuestion() {
   el("choices").hidden = questions.length < 2;
   el("position").textContent = (questionIndex + 1) + " / " + questions.length;
   el("question").textContent = questions[questionIndex] || "Waiting for the conversation.";
-  if (customer()) for (const q of questions) seenQuestions.set(questionKey(q), q);
+  for (const q of questions) seenQuestions.set(questionKey(q), q);
+  const visible = questions[questionIndex], key = questionKey(visible);
+  if (visible && session && !session.finished && turns.length && !exposures.has(key) && exposures.size < 256) {
+    const company = visible === window.BelfortTeam?.question();
+    exposures.set(key, {question:visible, topic:company ? window.BelfortTeam.topic() : spokenQuery, company});
+  }
   renderHistory(); updateWorkspace();
 }
 function setHeld(value) {
@@ -128,7 +133,7 @@ const packLabels = {decision:"Decision to demonstrate", constraint:"Operating ru
 let draft = {need:0, action:0, question:"", steps:[]};
 let prior = "", busy = false, finalizing = false, change = 0, analyzed = -1, timer;
 let session, mapChannel, mapToken;
-const callType = () => draft.map?.nodes?.length ? "mapping" : "discovery";
+const callType = () => window.BelfortTeam?.mode() || (draft.map?.nodes?.length ? "mapping" : "discovery");
 el("panelMap").onclick = el("shareMap").onclick = () => {
   if (!mapChannel) {
     mapToken = crypto.randomUUID();
@@ -143,7 +148,7 @@ el("panelMap").onclick = el("shareMap").onclick = () => {
 };
 const callDate = new Date().toISOString();
 let callId, memoryVersion = 0, memory = null, memoryTimer;
-const seenQuestions = new Map(), topicQueries = new Map();
+const exposures = new Map(), seenQuestions = new Map(), topicQueries = new Map();
 let spokenQuery = "", previousOpener = "", memoryMessage = "";
 const asked = new Map(), dismissed = new Set(), helpful = new Map();
 const questionKey = text => (text || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").trim().replace(/\s+/g," ");
@@ -168,11 +173,12 @@ function historySuggestion() {
 }
 function renderHistory() {
   const active = !!customer();
-  el("repMemory").hidden = !active;
+  el("repMemory").hidden = !active && !turns.length;
+  el("memoryDetails").hidden = !active;
   const canSave = turns.length > 0 && (!session || session.finished);
   el("saveHistory").hidden = !canSave;
   el("lateCustomer").hidden = !canSave || active;
-  if (!active) return;
+  if (!active && !turns.length) return;
   const hits = memory?.evidence || [];
   const topic = hits[0]?.topics.join(", ") || memory?.topics.slice(0,3).join(", ");
   el("memoryStatus").textContent = memoryMessage || (hits.length ? "Earlier calls · " + topic :
@@ -286,7 +292,7 @@ el("asked").onclick = () => {
   if (!key) return;
   if (asked.delete(key)) dismissed.add(key);
   else { asked.set(key,q); dismissed.delete(key); }
-  renderHistory();
+  renderHistory(); window.BelfortTeam?.paint();
 };
 el("helpful").onclick = () => {
   const q = questions[questionIndex], key = questionKey(q);
@@ -303,6 +309,7 @@ el("saveHistory").onclick = async () => {
     const key = customer() || (el("saveCustomer").value || "").trim();
     if (!key) { el("saveCustomer").focus(); throw Error("Enter the customer ID to save this call."); }
     await historyRequest("save", {...historyArgs(), customer:key, mode:callType(), date:callDate, turns, need:selected("need"), action:selected("action"),
+      exposures:[...exposures].map(([key,item])=>({...item,asked:asked.has(key),useful:helpful.has(key)})),
       pack:packRefs(), map:draft.map || null, reviews, next, helpful:[...helpful.values()]});
     el("customer").value = key; renderHistory();
     el("saveStatus").textContent = "Saved for " + customer() + ".";
@@ -497,12 +504,11 @@ function addTurn(item) {
   el("turns").append(li); updateWorkspace();
   el("save").disabled = el("refresh").disabled = false;
   for (const id of ["fixNeed", "fixAction"]) el(id).add(new Option("Turn " + turn.id + " · " + turn.text.slice(0,65), String(turn.id)));
-  if (customer()) {
-    if (item.source === "Meeting audio") {
-      spokenQuery = item.text.slice(-1600);
-      if (!el("historyTopic").value) queueMemory(250);
-    } else { markSpoken(item.text); renderHistory(); }
-  }
+  if (item.source === "Meeting audio") {
+    spokenQuery = item.text.slice(-1600);
+    void window.BelfortTeam?.hear(spokenQuery);
+    if (customer() && !el("historyTopic").value) queueMemory(250);
+  } else { markSpoken(item.text); renderHistory(); window.BelfortTeam?.paint(); }
   if (el("mapReview").open) reviewOptions();
   for (const key of Object.keys(packLabels)) {
     if (key === "sample" || (!item.text.trim().endsWith("?") && (item.source === "Meeting audio" ||
@@ -693,3 +699,9 @@ for (const [id, key] of [["fixNeed","need"], ["fixAction","action"], ...Object.k
     renderDraft();
   };
 }
+
+window.BelfortTeam?.connect({el, refresh:showQuestion, reload:()=>{ if (customer()) void loadMemory(++memoryVersion); }, asked:q=>asked.has(questionKey(q)), mode:callType, locked:()=>!!session && !session.finished || !!turns.length,
+  setCustomer:(id,stage)=>{
+    el("customer").value=id; el("stage").value=stage;
+    el("customer").oninput(); el("contextOptions").open=!!id;
+  }});

@@ -107,16 +107,16 @@ class ContextPackTest(unittest.TestCase):
             history.reviewed({**call, "pack":{"decision":999}})
 
     def test_questions_and_sample_evidence_stay_in_scope(self):
-        import server
+        import ai_brain
         def row(i, text, source="Meeting audio"):
             return dict(id=i,source=source,text=text)
         first = [row(1, "Our trucks wait at dispatch.")]
-        self.assertNotIn("invoice", server.playbook(first))
-        self.assertNotIn("sample",server.pack_citations({"sample":1},first))
+        self.assertNotIn("invoice", ai_brain.playbook(first))
+        self.assertNotIn("sample",ai_brain.pack_citations({"sample":1},first))
         rows = first+[row(2,"Could you send a sheet for the demo?", "Rep microphone"),
                       row(3,"I will send a redacted sheet."),row(4,"For the demo, show which loads need a carrier.")]
-        refs = server.pack_citations({}, rows)
+        refs = ai_brain.pack_citations({}, rows)
         self.assertEqual(refs, {"sample":2,"input":3,"owner":3,"outcome":4})
-        refused = server.pack_citations({"owner":3,"input":3}, rows+[row(5,"Correction: we cannot send that sheet.")])
+        refused = ai_brain.pack_citations({"owner":3,"input":3}, rows+[row(5,"Correction: we cannot send that sheet.")])
         self.assertNotIn("owner",refused)
-        self.assertNotIn("input",server.pack_citations({},[row(1,"I will send the invoice.")]))
+        self.assertNotIn("input",ai_brain.pack_citations({},[row(1,"I will send the invoice.")]))
