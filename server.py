@@ -10,6 +10,7 @@ from aiohttp import ClientResponseError, ClientSession, WSMsgType, web
 import mapping
 import ai_brain
 import data_lake
+import provider_keys
 import work_calendar
 
 PORT = int(os.environ.get("BELFORT_PORT", "8746"))
@@ -26,7 +27,7 @@ class ProviderError(Exception):
 
 async def open_streams(stack, http, provider):
     if provider == "AssemblyAI":
-        key = os.getenv("ASSEMBLYAI_API_KEY")
+        key = provider_keys.get("AssemblyAI")
         if not key:
             raise ProviderError("API key missing")
         streams = []
@@ -38,7 +39,7 @@ async def open_streams(stack, http, provider):
                 raise ProviderError("stream rejected")
             streams.append(ws)
         return streams
-    key = os.getenv("DEEPGRAM_API_KEY")
+    key = provider_keys.get("Deepgram")
     if not key:
         raise ProviderError("API key missing")
     ws = await stack.enter_async_context(http.ws_connect(
@@ -207,15 +208,32 @@ async def customer_history(request):
 
 
 async def model_settings(request):
-    return web.json_response({"openrouter_model": ai_brain.openrouter_model()})
+    return web.json_response({"openrouter_model": ai_brain.openrouter_model(),
+                              "configured": {name: bool(provider_keys.get(name)) for name in provider_keys.VARIABLES}})
+
+
+async def save_provider_key(request):
+    provider = request.match_info["provider"]
+    if provider not in provider_keys.VARIABLES:
+        raise web.HTTPNotFound()
+    if request.content_type != "application/json":
+        raise web.HTTPUnsupportedMediaType()
+    try:
+        data = await request.json()
+        provider_keys.save(provider, data.get("key") if isinstance(data, dict) else None)
+    except (ValueError, UnicodeError):
+        raise web.HTTPBadRequest(text="Enter a valid key without spaces or line breaks.") from None
+    except OSError:
+        raise web.HTTPServiceUnavailable(text="Could not save this key on this laptop.") from None
+    return web.Response(status=204)
 
 
 def selected_model_provider(data):
     provider = data.pop("llm_provider", "local")
     if provider not in ("local", "openrouter"):
         raise web.HTTPBadRequest(text="Choose Local or OpenRouter in Settings.")
-    if provider == "openrouter" and not ai_brain.openrouter_model():
-        raise web.HTTPServiceUnavailable(text="Set OPENROUTER_API_KEY and BELFORT_OPENROUTER_MODEL on the rep server.")
+    if provider == "openrouter" and not provider_keys.get("OpenRouter"):
+        raise web.HTTPServiceUnavailable(text="Add your OpenRouter API key in Settings or choose Local model.")
     return provider
 
 
@@ -313,6 +331,7 @@ def app():
     site = web.Application(middlewares=[local_only], client_max_size=8_000_000)
     site.router.add_get("/api/live", stream)
     site.router.add_post("/api/model-settings", model_settings)
+    site.router.add_put("/api/provider-keys/{provider}", save_provider_key)
     site.router.add_post("/api/analyze", analyze)
     site.router.add_post("/api/history/lookup", customer_history)
     site.router.add_post("/api/history/save", customer_history)

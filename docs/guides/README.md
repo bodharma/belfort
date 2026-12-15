@@ -6,7 +6,7 @@ Each link opens a separate narrated, captioned video in the browser. Choose **Do
 
 | Guide | What to do and what to look for |
 |---|---|
-| [Choose Local model or OpenRouter](model-provider.mp4?raw=true) | Open Settings, choose where call evidence is analyzed and check the configured model. |
+| [Choose Local model or OpenRouter](model-provider.mp4?raw=true) | Save each provider key, check the selected model and choose where call evidence is analyzed. |
 | [Start capture](https://bodharma.github.io/belfort/#capture) | Open the floating panel in desktop Chrome. After verbal agreement, share the meeting tab with audio, allow the microphone and look for **Live**. |
 | [Prepare with prior handoffs](https://bodharma.github.io/belfort/#history) | Select the same customer and compare earlier calls. For a file handoff, select up to eight Markdown files together. Check the names and opening question. |
 | [Browse and hold a question](https://bodharma.github.io/belfort/#questions) | Use the arrows, hold a question while asking it and resume updates. Mark a suggestion useful when it helps. |

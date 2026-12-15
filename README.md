@@ -10,7 +10,7 @@ Belfort helps a sales rep discover which operations decision a customer wants to
 
 ## AI Brain
 
-The live agent takes the customer’s words, identifies workflow steps and decisions, and proposes the rep’s next question. In **Settings → Call analysis**, the rep can use the default local model or a configured OpenRouter model for questions, BPMN and the handoff. Belfort checks its source turn IDs and routing before displaying the result. [Live inference code](ai_brain.py) · [Routing rules](mapping.py)
+The live agent takes the customer’s words, identifies workflow steps and decisions, and proposes the rep’s next question. In **Settings → Call analysis**, the rep can use Claude Sonnet 5.5 via OpenRouter (default) or a local model for questions, BPMN and the handoff. Belfort checks its source turn IDs and routing before displaying the result. [Live inference code](ai_brain.py) · [Routing rules](mapping.py)
 
 When the customer mentions chilled freight, the knowledge lookup retrieves a passage from the dispatch guide. Belfort uses a prepared question if the passage has one. Otherwise, it asks the selected model to write a question using that passage and the customer’s words. A daily job uses rep feedback to rank eligible prepared questions for future calls. [Knowledge lookup and ranking](team_knowledge.py) · [Worked example and test commands](TECHNICAL.md#ai-brain)
 

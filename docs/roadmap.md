@@ -1,6 +1,6 @@
-# Planned work after v0.5.0
+# Planned work after v0.6.0
 
-Company-wide sync is confirmed scope for a future release. The other pilot items below remain proposals. [Implemented v0.5.0 architecture](https://github.com/bodharma/belfort/blob/v0.5.0/docs/architecture.md)
+Company-wide sync is confirmed scope for a future release. The other pilot items below remain proposals. [Implemented v0.6.0 architecture](https://github.com/bodharma/belfort/blob/v0.6.0/docs/architecture.md)
 
 ## Company Brain sync
 

@@ -4,7 +4,7 @@ Open [Belfort on your laptop](http://127.0.0.1:8746/) in **desktop Chrome**. Boo
 
 [Watch a guide for your task](docs/guides/README.md) or [watch the full walkthrough](README.md#see-belfort-in-action).
 
-Before opening the call panel, choose **Settings → Call analysis** if you want to change models. **Local model** is the default. **OpenRouter** sends transcript excerpts, relevant customer history, prior handoff summaries and cited company passages to the configured cloud model. Your browser remembers the choice for future calls. Audio transcription is a separate setting. [Watch the model selection guide](docs/guides/model-provider.mp4?raw=true)
+Before your first call, open **Settings**. Paste your **OpenRouter**, **AssemblyAI** and **Deepgram** API keys and click **Save** beside each. **Configured** means a key is available on this laptop. New workspaces use **Claude Sonnet 5.5 via OpenRouter** for questions, the process map and handoff. This sends transcript excerpts, relevant customer history, prior handoffs and cited company passages to the cloud. Choose **Local model** for on-device analysis. Your browser remembers that choice. Choose the first transcription provider below it. Belfort uses the other if the first fails. [Watch the settings guide](docs/guides/model-provider.mp4?raw=true)
 
 ## Run a meeting
 

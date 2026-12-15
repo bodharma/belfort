@@ -17,9 +17,10 @@
 <details id="teamReport"><summary>Team discovery report</summary><pre id="teamNumbers"></pre></details>
 <p><label>Prior handoffs <input type="file" id="prior" multiple accept=".md,text/markdown"></label><br><small>Select up to 8 Markdown handoffs for this customer.</small></p><pre id="priorText"></pre></details>
 <details id="settings"><summary>Settings</summary>
-<p><label>Call analysis <select id="llmProvider"><option value="local">Local model</option><option value="openrouter">OpenRouter</option></select></label></p>
+<p><label>Call analysis <select id="llmProvider"><option value="openrouter">OpenRouter</option><option value="local">Local model</option></select></label></p>
 <p><label>First transcription provider
 <select id="first"><option>AssemblyAI</option><option>Deepgram</option></select></label></p>
+<fieldset id="providerKeys"><legend>API keys for this laptop</legend></fieldset>
 </details><p id="llmStatus" role="status" hidden></p>
 </section>
 <div id="dock" hidden><section class="live" id="callPanel" aria-label="Call companion">

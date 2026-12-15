@@ -40,6 +40,9 @@ def run():
 
         page.route_web_socket("**/api/live*", stream)
         page.goto(FIRST)
+        page.locator("#settings summary").click()
+        page.get_by_label("Call analysis").select_option("local")
+        page.locator("#settings summary").click()
         expect(page.locator("#meetingStatus")).to_contain_text("synthetic meeting")
         expect(page.locator("#meetingSelect")).to_have_value("rep-one")
         expect(page.locator("#customer")).to_have_value("freight.example")

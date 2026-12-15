@@ -1,13 +1,17 @@
 import json
 import os
+import tempfile
+from contextlib import AsyncExitStack
+from pathlib import Path
 import unittest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 
 import ai_brain
 import mapping
+import provider_keys
 import server
 
 
@@ -17,6 +21,8 @@ PROVIDER = web.AppKey("provider", str)
 class ModelRouting(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.turns = [{"id": 1, "source": "Meeting audio", "text": "First Finance reviews the invoice."}]
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.object(Path, "home", return_value=Path(folder)))
         self.requests = []
         self.failure = None
         self.enterContext(patch.dict(os.environ, OPENROUTER_API_KEY="test-key", BELFORT_OPENROUTER_MODEL="test/cloud"))
@@ -84,10 +90,10 @@ class ModelRouting(unittest.IsolatedAsyncioTestCase):
 
     async def test_invalid_missing_and_refused_cloud_do_not_reroute(self):
         response = await self.post("model-settings")
-        self.assertEqual(await response.json(), {"openrouter_model": "test/cloud"})
+        self.assertTrue((await response.json())["configured"]["OpenRouter"])
         with patch.dict(os.environ, OPENROUTER_API_KEY=""):
             self.assertEqual((await self.post("analyze", turns=self.turns, llm_provider="openrouter")).status, 503)
-            self.assertEqual(await (await self.post("model-settings")).json(), {"openrouter_model": ""})
+            self.assertFalse((await (await self.post("model-settings")).json())["configured"]["OpenRouter"])
         self.assertEqual((await self.post("analyze", turns=self.turns, llm_provider="other")).status, 400)
         self.assertEqual(self.requests, [])
         self.failure = 401
@@ -95,3 +101,30 @@ class ModelRouting(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, 503)
         self.assertIn("OpenRouter rejected the server API key", await response.text())
         self.assertEqual([p for p, _ in self.requests], ["openrouter"])
+
+    async def test_saved_keys_are_private_independent_and_used_by_each_provider(self):
+        origin = str(self.client.make_url("")).rstrip("/")
+        async def save(name, value, source=origin):
+            return await self.client.put("/api/provider-keys/" + name, json={"key": value}, headers={"Origin": source})
+        for name in provider_keys.VARIABLES:
+            value = "fixture-" + name
+            self.assertEqual((await save(name, value)).status, 204)
+            self.assertEqual(provider_keys.get(name), value)
+            self.assertEqual(provider_keys.key_file(name).stat().st_mode & 0o777, 0o600)
+        self.assertEqual((await save("OpenRouter", "replacement", "https://example.org")).status, 403)
+        self.assertEqual((await save("Unknown", "abc")).status, 404)
+        for invalid in ("", "key with spaces", 12):
+            self.assertEqual((await save("Deepgram", invalid)).status, 400)
+        self.assertEqual((await save("AssemblyAI", "replacement")).status, 204)
+        with patch.dict(os.environ, BELFORT_OPENROUTER_MODEL=""):
+            settings = await (await self.post("model-settings")).json()
+        self.assertEqual(settings, {"openrouter_model": "anthropic/claude-sonnet-5.5",
+                                    "configured": dict.fromkeys(provider_keys.VARIABLES, True)})
+        async with ai_brain.model_session("openrouter", 3) as (http, _, _):
+            self.assertEqual(http.headers["Authorization"], "Bearer fixture-OpenRouter")
+        for provider, expected in (("AssemblyAI", "replacement"), ("Deepgram", "Token fixture-Deepgram")):
+            http = MagicMock()
+            http.ws_connect.return_value.__aenter__.return_value.receive_json = AsyncMock(return_value={"type": "Begin"})
+            async with AsyncExitStack() as stack:
+                await server.open_streams(stack, http, provider)
+            self.assertEqual(http.ws_connect.call_args.kwargs["headers"]["Authorization"], expected)

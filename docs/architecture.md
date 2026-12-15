@@ -1,6 +1,6 @@
 # How Belfort uses a sales conversation
 
-A salesperson can ask the next question, show the customer their workflow and hand the case to a Solutions Manager. Each output draws on different evidence. The following diagrams describe the current checkout. The model provider setting was added after v0.5.0.
+A salesperson can ask the next question, show the customer their workflow and hand the case to a Solutions Manager. Each output draws on different evidence. The following diagrams describe v0.6.0.
 
 ## From meeting to handoff
 
@@ -11,7 +11,7 @@ flowchart TD
     Rep -->|stream to one provider at a time| STT["AssemblyAI or Deepgram"]
     STT -->|finalized, source-labelled turns| Rep
     Rep --> Brain["AI Brain on the rep server"]
-    Brain <-->|selected for this call| LLM["Local model by default, or OpenRouter over HTTPS"]
+    Brain <-->|selected for this call| LLM["Sonnet 5.5 via OpenRouter by default, or a local model"]
     Rep <-->|customer history and company lookup| Lake["Reference data-lake API"]
     Lake <-->|semantic lookup and daily findings| Archive["Archive service and SQLite vector database"]
     Brain -->|questions and cited draft| Private["Private floating panel"]

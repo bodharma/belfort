@@ -64,3 +64,8 @@ select{max-width:100%}#panelHint{max-width:48rem}
 #teamNumbers{white-space:pre-wrap}
 
 .pendingTopic{font-size:.8rem;color:#59635c}.askedTopic{text-decoration:line-through}
+
+#providerKeys{border:1px solid #cbd7cb;border-radius:.5rem;padding:.7rem 1rem;margin:1rem 0}
+#providerKeys form{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.45rem 0}
+#providerKeys label{min-width:9rem}
+#providerKeys input{min-width:0;width:13rem;max-width:100%}
