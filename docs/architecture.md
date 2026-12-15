@@ -1,6 +1,6 @@
 # How Belfort uses a sales conversation
 
-A salesperson can ask the next question, show the customer their workflow and hand the case to a Solutions Manager. Each output draws on different evidence. The following diagrams describe the v0.5.0 implementation.
+A salesperson can ask the next question, show the customer their workflow and hand the case to a Solutions Manager. Each output draws on different evidence. The following diagrams describe the current checkout. The model provider setting was added after v0.5.0.
 
 ## From meeting to handoff
 
@@ -10,7 +10,8 @@ flowchart TD
     Chrome -->|meeting tab audio and rep microphone| Rep["Local rep server"]
     Rep -->|stream to one provider at a time| STT["AssemblyAI or Deepgram"]
     STT -->|finalized, source-labelled turns| Rep
-    Rep --> Brain["Local AI Brain"]
+    Rep --> Brain["AI Brain on the rep server"]
+    Brain <-->|selected for this call| LLM["Local model by default, or OpenRouter over HTTPS"]
     Rep <-->|customer history and company lookup| Lake["Reference data-lake API"]
     Lake <-->|semantic lookup and daily findings| Archive["Archive service and SQLite vector database"]
     Brain -->|questions and cited draft| Private["Private floating panel"]
@@ -20,13 +21,13 @@ flowchart TD
     Lake -->|previous handoff| Next["Next rep or Solutions Manager"]
 ```
 
-The calendar selects a meeting and account. The rep starts capture after verbal agreement. On a provider failure Belfort tries the alternate once and retains finalized turns. The presenter shares the customer map tab. The browser sends the graph to that tab through a local channel. [Audio and API](../server.py) · [Calendar](../work_calendar.py) · [Browser workflow](../web/app.js)
+The calendar selects a meeting and account. The rep starts capture after verbal agreement. On a transcription provider failure Belfort tries the alternate once and retains finalized turns. The presenter shares the customer map tab. The browser sends the graph to that tab through a local channel. [Audio and API](../server.py) · [Calendar](../work_calendar.py) · [Browser workflow](../web/app.js)
 
 ## How the AI Brain makes a suggestion
 
 ```mermaid
 flowchart TD
-    T["Numbered turns from this call"] --> D["Local model identifies need, commitment and open questions"]
+    T["Numbered turns from this call"] --> D["Selected model identifies need, commitment and open questions"]
     T --> M["Model extracts steps, roles, then connections"]
     M --> V["Validate evidence IDs, edges and gateway rules"]
     V --> G["Live map and BPMN export"]

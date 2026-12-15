@@ -1,8 +1,10 @@
 # Set up Belfort for a sales call
 
-Open [Belfort on your laptop](http://127.0.0.1:8746/) in **desktop Chrome**. Bookmark the page. If it does not open, ask your technical teammate to start Belfort and its local model on your laptop. On a new laptop, send them the [technical setup guide](TECHNICAL.md) first.
+Open [Belfort on your laptop](http://127.0.0.1:8746/) in **desktop Chrome**. Bookmark the page. If it does not open, ask your technical teammate to start Belfort on your laptop. On a new laptop, send them the [technical setup guide](TECHNICAL.md) first.
 
 [Watch a guide for your task](docs/guides/README.md) or [watch the full walkthrough](README.md#see-belfort-in-action).
+
+Before opening the call panel, choose **Settings → Call analysis** if you want to change models. **Local model** is the default. **OpenRouter** sends transcript excerpts, relevant customer history, prior handoff summaries and cited company passages to the configured cloud model. Your browser remembers the choice for future calls. Audio transcription is a separate setting. [Watch the model selection guide](docs/guides/model-provider.mp4?raw=true)
 
 ## Run a meeting
 

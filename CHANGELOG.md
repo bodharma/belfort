@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Choose Local model or OpenRouter for live questions, process mapping and post-call handoffs. The rep server holds the cloud credentials.
+
 ## [v0.5.0](https://github.com/bodharma/belfort/releases/tag/v0.5.0) · 2026-12-15 17:29 UTC
 
 - Receive a cited company passage and an earlier customer quote from a paraphrased live question. The rep can see how the local model turns that evidence into a follow-up.

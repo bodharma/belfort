@@ -16,9 +16,11 @@
 <div id="callComparison" aria-live="polite"></div></details>
 <details id="teamReport"><summary>Team discovery report</summary><pre id="teamNumbers"></pre></details>
 <p><label>Prior handoffs <input type="file" id="prior" multiple accept=".md,text/markdown"></label><br><small>Select up to 8 Markdown handoffs for this customer.</small></p><pre id="priorText"></pre></details>
-<details id="settings"><summary>Settings</summary><p><label>First transcription provider
+<details id="settings"><summary>Settings</summary>
+<p><label>Call analysis <select id="llmProvider"><option value="local">Local model</option><option value="openrouter">OpenRouter</option></select></label></p>
+<p><label>First transcription provider
 <select id="first"><option>AssemblyAI</option><option>Deepgram</option></select></label></p>
-</details>
+</details><p id="llmStatus" role="status" hidden></p>
 </section>
 <div id="dock" hidden><section class="live" id="callPanel" aria-label="Call companion">
 <div class="liveBody"><p id="status" role="status">Ready to capture</p>
@@ -46,4 +48,4 @@
 <div id="sequence"><h3>Reported workflow</h3><div id="steps">Awaiting evidence of ordered steps.</div></div>
 <p id="analysis" role="status"></p><div class="controls"><button id="refresh" disabled>Refresh draft</button><label id="lateCustomer" hidden>Save under customer <input id="saveCustomer" maxlength="96" placeholder="Customer ID or domain"></label><button id="saveHistory" hidden>Save to customer history</button><span id="saveStatus" role="status"></span><button id="saveBpmn" hidden>Download BPMN map</button><button id="save" disabled>Save Markdown handoff</button></div></section>
 <details id="transcript" hidden><summary>Transcript evidence</summary><ol id="turns"></ol></details>
-</main><script src="/map.js"></script><script src="/team.js"></script><script type="module" src="/app.js"></script></html>
+</main><script src="/map.js"></script><script src="/model-settings.js"></script><script src="/team.js"></script><script type="module" src="/app.js"></script></html>

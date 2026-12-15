@@ -5,7 +5,7 @@ import os
 from contextlib import AsyncExitStack
 from pathlib import Path
 
-from aiohttp import ClientSession, WSMsgType, web
+from aiohttp import ClientResponseError, ClientSession, WSMsgType, web
 
 import mapping
 import ai_brain
@@ -206,10 +206,24 @@ async def customer_history(request):
         raise web.HTTPServiceUnavailable(text="Could not save this call to the local history folder.") from exc
 
 
+async def model_settings(request):
+    return web.json_response({"openrouter_model": ai_brain.openrouter_model()})
+
+
+def selected_model_provider(data):
+    provider = data.pop("llm_provider", "local")
+    if provider not in ("local", "openrouter"):
+        raise web.HTTPBadRequest(text="Choose Local or OpenRouter in Settings.")
+    if provider == "openrouter" and not ai_brain.openrouter_model():
+        raise web.HTTPServiceUnavailable(text="Set OPENROUTER_API_KEY and BELFORT_OPENROUTER_MODEL on the rep server.")
+    return provider
+
+
 async def analyze(request):
     data = await request.json()
     if not isinstance(data, dict):
         raise web.HTTPBadRequest()
+    provider = selected_model_provider(data)
     mode = data.get("mode", "discovery")
     if mode not in ("discovery", "mapping"):
         raise web.HTTPBadRequest()
@@ -218,7 +232,7 @@ async def analyze(request):
     prior = data.get("prior", "")
     if not isinstance(turns, list) or not 1 <= len(turns) <= 64 or not isinstance(prior, str) or len(prior) > 4000:
         raise web.HTTPBadRequest()
-    if any(not isinstance(t, dict) or type(t.get("id")) != int or
+    if any(not isinstance(t, dict) or type(t.get("id")) is not int or
            not isinstance(t.get("text"), str) or len(t["text"]) > 1600 or
            t.get("source") not in SOURCES for t in turns):
         raise web.HTTPBadRequest()
@@ -243,10 +257,15 @@ async def analyze(request):
 
     try:
         result = await ai_brain.analyze_turns(turns, workflow=workflow, prior=prior, memory=memory,
-                                              is_mapping=is_mapping, include_pack=data.get("include_pack") is True)
+                                              is_mapping=is_mapping, include_pack=data.get("include_pack") is True, provider=provider)
         return web.json_response(result)
-    except Exception:
-        raise web.HTTPServiceUnavailable(text="Local model unavailable or returned an unreadable draft. Evidence is still available.") from None
+    except Exception as exc:
+        label = "OpenRouter" if provider == "openrouter" else "Local model"
+        detail = f"{label} unavailable or returned an unreadable draft."
+        if provider == "openrouter" and isinstance(exc, ClientResponseError):
+            detail = {401: "OpenRouter rejected the server API key.", 402: "Check the OpenRouter account credit.",
+                      403: "OpenRouter denied access to this model.", 429: "OpenRouter rate limit reached. Retry shortly."}.get(exc.status, detail)
+        raise web.HTTPServiceUnavailable(text=f"{detail} Transcript evidence is still available.") from None
 
 
 async def team_context(request):
@@ -258,9 +277,12 @@ async def team_context(request):
     try:
         operation = "knowledge/search" if request.path.endswith("/knowledge") else "team/report"
         data = await request.json()
+        if not isinstance(data, dict):
+            raise ValueError("Expected an object.")
+        provider = selected_model_provider(data) if operation == "knowledge/search" else "local"
         result = await data_lake.request(operation, data)
         if operation == "knowledge/search":
-            await ai_brain.company_question(result, data.get("topic", ""))
+            await ai_brain.company_question(result, data.get("topic", ""), provider)
         return web.json_response(result)
     except ValueError as exc:
         raise web.HTTPBadRequest(text="Invalid topic request.") from exc
@@ -270,7 +292,7 @@ async def team_context(request):
 
 async def static(request):
     name = request.match_info.get("name", "") or "index.html"
-    if name not in {"index.html", "team.js", "app.js", "pcm.js", "style.css", "map.js", "map.html"}:
+    if name not in {"index.html", "model-settings.js", "team.js", "app.js", "pcm.js", "style.css", "map.js", "map.html"}:
         raise web.HTTPNotFound()
     return web.FileResponse(ROOT / name)
 
@@ -290,6 +312,7 @@ async def local_only(request, handler):
 def app():
     site = web.Application(middlewares=[local_only], client_max_size=8_000_000)
     site.router.add_get("/api/live", stream)
+    site.router.add_post("/api/model-settings", model_settings)
     site.router.add_post("/api/analyze", analyze)
     site.router.add_post("/api/history/lookup", customer_history)
     site.router.add_post("/api/history/save", customer_history)

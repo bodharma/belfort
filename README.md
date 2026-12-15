@@ -2,7 +2,7 @@
 
 Belfort helps a sales rep discover which operations decision a customer wants to automate. A Solutions Manager receives the workflow, the rules the customer described, and a real example to test in a demo.
 
-[Watch the demo](https://bodharma.github.io/belfort/) · [18 use-case guides](docs/guides/README.md) · [Architecture diagrams](docs/architecture.md) · [Planned features](docs/roadmap.md)
+[Watch the demo](https://bodharma.github.io/belfort/) · [Use-case guides](docs/guides/README.md) · [Architecture diagrams](docs/architecture.md) · [Planned features](docs/roadmap.md)
 
 <img src="docs/sell-me-this-pen.jpg" width="640" alt="A pinstriped wolf says, ‘Sell me this pen.’ The sales rep asks, ‘Sure. Who approves pen purchases?’">
 
@@ -10,9 +10,9 @@ Belfort helps a sales rep discover which operations decision a customer wants to
 
 ## AI Brain
 
-The live agent takes the customer’s words, identifies workflow steps and decisions, and proposes the rep’s next question. The local language model extracts the draft. Belfort checks its source turn IDs and routing before displaying the result. [Live inference code](ai_brain.py) · [Routing rules](mapping.py)
+The live agent takes the customer’s words, identifies workflow steps and decisions, and proposes the rep’s next question. In **Settings → Call analysis**, the rep can use the default local model or a configured OpenRouter model for questions, BPMN and the handoff. Belfort checks its source turn IDs and routing before displaying the result. [Live inference code](ai_brain.py) · [Routing rules](mapping.py)
 
-When the customer mentions chilled freight, the knowledge lookup retrieves a passage from the dispatch guide. Belfort uses a prepared question if the passage has one. Otherwise, it asks the local model to write a question using that passage and the customer’s words. A daily job uses rep feedback to rank eligible prepared questions for future calls. [Knowledge lookup and ranking](team_knowledge.py) · [Worked example and test commands](TECHNICAL.md#ai-brain)
+When the customer mentions chilled freight, the knowledge lookup retrieves a passage from the dispatch guide. Belfort uses a prepared question if the passage has one. Otherwise, it asks the selected model to write a question using that passage and the customer’s words. A daily job uses rep feedback to rank eligible prepared questions for future calls. [Knowledge lookup and ranking](team_knowledge.py) · [Worked example and test commands](TECHNICAL.md#ai-brain)
 
 An independent archive worker indexes approved company documents and past meeting transcripts on a daily schedule. During a call, related wording can bring up a policy and a quote from the same customer’s previous meeting. Both carry source references in the private rep panel. [Service setup](TECHNICAL.md#run-the-archive-service)
 

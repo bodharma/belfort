@@ -279,7 +279,7 @@ el("customer").oninput = () => {
 };
 el("stage").oninput = () => queueMemory(300);
 function lockCustomer(value) {
-  el("customer").disabled = el("stage").disabled = value;
+  el("customer").disabled = el("stage").disabled = el("llmProvider").disabled = value;
 }
 function markSpoken(text) {
   const spoken = " " + questionKey(text) + " ";
@@ -419,8 +419,8 @@ function renderDraft() {
 async function analyzeEvidence(rows, mode = "discovery") {
   const evidence = rows.map(t => ({id:t.id, source:t.source, text:t.text.slice(0,1600)}));
   const response = await fetch("/api/analyze", {method:"POST", headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({...(customer() ? historyArgs() : {}), turns:evidence, include_pack:mode === "discovery" && (!session || session.finished), prior:mode === "mapping" ? "" : prior, mode})});
-  if (!response.ok) throw Error("Draft unavailable. Refresh to retry. Transcript evidence is available.");
+    body:JSON.stringify({...(customer() ? historyArgs() : {}), turns:evidence, llm_provider:el("llmProvider").value, include_pack:mode === "discovery" && (!session || session.finished), prior:mode === "mapping" ? "" : prior, mode})});
+  if (!response.ok) throw Error(response.status === 503 ? await response.text() : "Draft unavailable. Refresh to retry. Transcript evidence is available.");
   return response.json();
 }
 function hasOpenField() {
@@ -477,7 +477,7 @@ async function analyze() {
     }
     renderDraft();
     if (discovery.status === "rejected" || workflow.status === "rejected") {
-      throw Error("Part of the draft could not update. Refresh to retry. The transcript is available.");
+      throw (discovery.reason || workflow.reason);
     }
     analyzed = revision;
     if (el("issue").textContent === "Question update unavailable.") issue();
@@ -539,6 +539,10 @@ function collect(s, stream) {
   return stream;
 }
 async function start() {
+  if (el("llmProvider").value === "openrouter" && !window.BelfortModelSettings.ready()) {
+    issue(el("llmStatus").textContent);
+    return;
+  }
   if (customer() && !/^[a-z0-9][a-z0-9._@-]{0,95}$/i.test(customer())) {
     issue("Enter a customer ID or domain without spaces before starting.");
     if (floating) { window.focus(); floating.close(); }

@@ -125,7 +125,7 @@ async def run():
     with tempfile.TemporaryDirectory(prefix="belfort-team-demo-") as folder:
         # Never seed or forward a configured company library or real calendar.
         for key in list(os.environ):
-            if key.startswith("BELFORT_"):
+            if key.startswith("BELFORT_") and key != "BELFORT_OPENROUTER_MODEL":
                 del os.environ[key]
         os.environ.update(
             BELFORT_HISTORY_DIR=folder,
