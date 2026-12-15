@@ -5,14 +5,30 @@ const WorkflowMap = (() => {
     node.textContent = value;
     return node;
   }
+  const gatewayNames = {exclusive:"One route", parallel:"All routes", unknown:"Routing unconfirmed"};
+  const gatewayMark = {exclusive:"×", parallel:"+"};
+
+  function describeEdge(graph, edge) {
+    const source = graph.nodes.find(n => n.id === edge.from);
+    const route = source.gateway === "unknown"
+      ? "Possible next step after "+edge.from+": "+edge.to+" (routing unconfirmed)"
+      : edge.from+" → "+edge.to;
+    return edge.label ? route+" · "+edge.label : route;
+  }
+
   function diagram(graph) {
     const roles = [...new Set(graph.nodes.map(n => n.role || "Owner open"))];
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    const width = 156 + graph.nodes.length * 170;
     const laneHeight = 148, bottom = roles.length * laneHeight + 8;
-    const points = new Map(graph.nodes.map((n,i) => [n.id, {
-      x: 155 + i*170 + 72, y: 8 + (roles.indexOf(n.role || "Owner open") + .5)*laneHeight
-    }]));
+    let column = 227;
+    const points = new Map(graph.nodes.map(n => {
+      const confirmed = Boolean(gatewayMark[n.gateway]);
+      const point = {x:column, y:8 + (roles.indexOf(n.role || "Owner open") + .5)*laneHeight,
+                     exit:column + (confirmed ? 144 : 64), gateway:n.gateway};
+      column += confirmed ? 265 : 170;
+      return [n.id, point];
+    }));
+    const width = column - 70;
     const lines = (str, size) => Array.from(str.matchAll(new RegExp(".{1," + size + "}(?:\\s+|$)|.{1," + size + "}", "gu")), m=>m[0].trim()).filter(Boolean);
     let tracks = 0;
     function draw(tag, attrs, value) {
@@ -29,9 +45,10 @@ const WorkflowMap = (() => {
     });
     graph.edges.forEach(edge => {
       const a=points.get(edge.from), b=points.get(edge.to);
-      const start=a.x+64, end=b.x-64;
+      if (a.gateway === "unknown") return;
+      const start=a.exit, end=b.x-64;
       let path;
-      if (b.x-a.x===170) {
+      if (end > start && end-start < 100) {
         const mid=(start+end)/2;
         path="M "+start+" "+a.y+" H "+mid+" V "+b.y+" H "+end;
       } else {
@@ -43,16 +60,19 @@ const WorkflowMap = (() => {
     });
     graph.nodes.forEach(n => {
       const {x,y}=points.get(n.id);
-      if(n.kind==="decision") {
-        draw("polygon",{points:[[-64,0],[-46,-40],[46,-40],[64,0],[46,40],[-46,40]].map(([dx,dy])=>(x+dx)+","+(y+dy)).join(" "),fill:"#fff0cd",stroke:"#947335"});
-      } else draw("rect",{x:x-64,y:y-40,width:128,height:80,rx:7,fill:"#e2f1e7",stroke:"#527a61"});
-      if (n.kind === "decision") {
-        const exits = graph.edges.filter(e=>e.from===n.id);
-        const summary = exits.map(e=>(e.label || "Open")+" → "+e.to).join(" / ");
-        lines(summary,24).slice(0,2).forEach((line,i)=>draw("text",{x,y:y+52+i*12,class:"edgeLabel","text-anchor":"middle"},line));
+      draw("rect",{x:x-64,y:y-40,width:128,height:80,rx:7,fill:"#e2f1e7",stroke:"#527a61"});
+      if (gatewayMark[n.gateway]) {
+        const center = x + 120;
+        draw("path",{d:"M "+(x+64)+" "+y+" h 32 m -6 -4 l 6 4 -6 4",fill:"none",stroke:"#385548"});
+        draw("polygon",{points:[[center-24,y],[center,y-24],[center+24,y],[center,y+24]].map(p=>p.join(",")).join(" "),
+                        fill:"white",stroke:"#385548","stroke-width":2});
+        draw("text",{x:center,y:y+7,"text-anchor":"middle","font-size":24},gatewayMark[n.gateway]);
+        draw("text",{x:center,y:y+40,class:"edgeLabel","text-anchor":"middle"},gatewayNames[n.gateway]);
+      } else if (n.gateway === "unknown") {
+        draw("text",{x,y:y+56,class:"edgeLabel","text-anchor":"middle"},gatewayNames.unknown);
       }
       const label=lines(n.label,16);
-      draw("text",{x,y:y-23,class:"nodeKind","text-anchor":"middle"},(n.kind==="decision"?"Decision ":"Step ")+n.id);
+      draw("text",{x,y:y-23,class:"nodeKind","text-anchor":"middle"},"Step "+n.id);
       label.slice(0,3).forEach((line,i)=>draw("text",{x,y:y-4+i*15,class:"nodeLabel","text-anchor":"middle"},line+(i===2 && label.length>3?"…":"")));
     });
     svg.setAttribute("width",width);
@@ -75,6 +95,10 @@ const WorkflowMap = (() => {
     for (const n of graph.nodes) {
       const item=text("li",n.id+". "+(n.role || "Owner open")+" · "+n.label);
       if (evidenceLink) item.append(" ",evidenceLink(n.turn,true));
+      if (gatewayNames[n.gateway]) {
+        item.append(" · " + gatewayNames[n.gateway]);
+        if (evidenceLink && n.gatewayTurn) item.append(" ",evidenceLink(n.gatewayTurn,true));
+      }
       list.append(item);
     }
     target.append(list);
@@ -83,7 +107,7 @@ const WorkflowMap = (() => {
       target.append(text("h3","Connections"));
       const transitions=document.createElement("ul");
       for (const e of graph.edges) {
-        const item=text("li",e.from+" → "+e.to+(e.label?" · "+e.label:""));
+        const item=text("li",describeEdge(graph, e));
         if (evidenceLink) item.append(" ",evidenceLink(e.turn,true));
         transitions.append(item);
       }
@@ -100,17 +124,25 @@ const WorkflowMap = (() => {
       out.push('  subgraph lane'+i+'["'+safe(role)+'"]');
       for(const n of graph.nodes.filter(n=>(n.role || "Owner open")===role)) {
         const name='"'+n.id+'. '+safe(n.label)+'"';
-        out.push("    n"+n.id+(n.kind==="decision"?"{"+name+"}":"["+name+"]"));
+        out.push("    n"+n.id+"["+name+"]");
+        if (gatewayMark[n.gateway]) out.push("    n"+n.id+" --> g"+n.id+'{"'+gatewayMark[n.gateway]+' '+gatewayNames[n.gateway]+'"}');
+        if (n.gateway === "unknown") out.push("    %% Routing unconfirmed after n"+n.id);
       }
       out.push("  end");
     });
     for(const e of graph.edges) {
       const label=safe(e.label);
-      out.push("  n"+e.from+" -->"+(label?'|"'+label+'"|':"")+" n"+e.to);
+      const source = graph.nodes.find(n=>n.id===e.from);
+      if (source.gateway === "unknown") continue;
+      out.push("  "+(gatewayMark[source.gateway] ? "g" : "n")+e.from+" -->"+(label?'|"'+label+'"|':"")+" n"+e.to);
     }
     out.push("```","","### Map evidence","");
     for(const n of graph.nodes) out.push("- "+n.id+". "+escape(n.role || "Owner open")+" · "+escape(n.label)+" [Evidence](#turn-"+n.turn+")");
-    for(const e of graph.edges) out.push("- "+e.from+" → "+e.to+" "+escape(e.label)+" [Evidence](#turn-"+e.turn+")");
+    for (const n of graph.nodes) {
+      if (n.gatewayTurn) out.push("- After step "+n.id+": "+gatewayNames[n.gateway]+" [Evidence](#turn-"+n.gatewayTurn+")");
+      if (n.gateway === "unknown" && !n.gatewayTurn) out.push("- After step "+n.id+": routing unconfirmed.");
+    }
+    for(const e of graph.edges) out.push("- "+escape(describeEdge(graph, e))+" [Evidence](#turn-"+e.turn+")");
     return out;
   }
   return {render,markdown};

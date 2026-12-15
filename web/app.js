@@ -90,6 +90,7 @@ const callType = () => el("mode").value === "mapping" ? "mapping" : "discovery";
 el("mode").onchange = () => {
   const mapping = callType() === "mapping";
   el("mapSection").hidden = !mapping;
+  el("sampleTopic").hidden = !mapping;
   el("sequence").hidden = mapping;
   if (mapping) WorkflowMap.render(el("repMap"), draft.map, citation);
 };
@@ -168,7 +169,10 @@ async function analyze() {
   try {
     const retained = new Set([draft.need, draft.action, ...draft.steps, ...turns.slice(-18).map(t => t.id)]);
     if (draft.map) {
-      for (const item of [...draft.map.nodes, ...draft.map.edges]) retained.add(item.turn);
+      for (const item of [...draft.map.nodes, ...draft.map.edges]) {
+        retained.add(item.turn);
+        if (item.gatewayTurn) retained.add(item.gatewayTurn);
+      }
     }
     const rows = turns.filter(t => retained.has(t.id));
     draft = await analyzeEvidence(rows, callType());
@@ -322,12 +326,20 @@ el("sample").onclick = () => {
   if (!floating && "documentPictureInPicture" in window) void openPanel();
   status("Sample call · capture off");
   events.push("Synthetic example. No audio captured.");
-  const example = callType() === "mapping" ? [
+  const mappingExamples = {exclusive:[
     ["Meeting audio","The requester submits a purchase request to the manager."],
     ["Meeting audio","The manager reviews the submitted request and decides whether to approve or reject it."],
     ["Meeting audio","If approved, Finance pays the vendor."],
     ["Meeting audio","If rejected, the requester revises the request and sends it back to the manager for the same review."]
-  ] : [
+  ], parallel:[
+    ["Meeting audio","The manager approves the order."],
+    ["Meeting audio","After approval, Finance pays the vendor and Operations ships the goods. Both activities happen independently."]
+  ], unknown:[
+    ["Meeting audio","The manager approves the order."],
+    ["Meeting audio","After the manager approves, the order goes to Finance for payment and to Operations for shipment. I don't know whether both happen independently or only one happens."]
+  ]};
+  el("example").disabled = true;
+  const example = callType() === "mapping" ? mappingExamples[el("example").value] : [
     ["Meeting audio","We lose the approval date whenever a request moves between teams."],
     ["Meeting audio","First the coordinator logs the request."],
     ["Meeting audio","Then a manager approves it."],

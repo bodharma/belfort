@@ -18,7 +18,7 @@ If you hear the customer but only your own words appear, stop capture and resele
 
 ## Run a process mapping call
 
-1. In a fresh workspace, choose **Process mapping** under **Call type**. Load the prior sales handoff in **Call setup** if you have one. To practice, choose **Try sample call** in this mode.
+1. In a fresh workspace, choose **Process mapping** under **Call type**. Load the prior sales handoff in **Call setup** if you have one. To practice, select **Routing still unclear** under **Practice example**, then **Try sample call**. Look for both teams and the question about which route happens.
 2. Open **Open customer map** before presenting. Share only that tab in Meet. Keep the floating call panel for your own questions.
 3. Ask the customer to walk through one real case. For each decision, ask who owns it, where each outcome goes and which step repeats if work comes back. Watch the draft update as turns finish. Confirm the arrows and role names with the customer.
 4. Stop capture and save the Markdown handoff. Its diagram includes the connections and links to the turns supporting them. The customer tab is a local presentation view; a colleague on another laptop can open the exported handoff.

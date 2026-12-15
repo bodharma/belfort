@@ -9,6 +9,7 @@ from aiohttp import ClientSession, ClientTimeout, WSMsgType, web
 
 import mapping
 
+PORT = int(os.environ.get("BELFORT_PORT", "8746"))
 ROOT = Path(__file__).parent / "web"
 PROVIDERS = ("AssemblyAI", "Deepgram")
 RATE = 16000
@@ -208,7 +209,16 @@ async def analyze(request):
            t.get("source") not in SOURCES for t in turns):
         raise web.HTTPBadRequest()
     ids = {t["id"] for t in turns}
-    evidence = {"turns": turns, "prior": prior}
+    if is_mapping:
+        if len(ids) != len(turns) or min(ids) < 1:
+            raise web.HTTPBadRequest(text="Each transcript turn needs a unique positive ID.")
+        turns = [{"id": t["id"], "source": t["source"], "text": t["text"]}
+                 for t in sorted(turns, key=lambda t: t["id"])]
+    workflow = mapping.workflow_evidence(turns) if is_mapping else turns
+    if is_mapping and not workflow:
+        return web.json_response({"map": {"nodes": [], "edges": []}, "alternatives": [], "steps": [],
+                                  "need": 0, "action": 0, "question": "What actually happens first, and who does it?"})
+    evidence = {"turns": workflow, "prior": prior}
     try:
         async with ClientSession(timeout=ClientTimeout(total=90 if is_mapping else 40), raise_for_status=True) as http:
             base = "http://127.0.0.1:8081/v1"
@@ -217,20 +227,28 @@ async def analyze(request):
             obj = await complete_json(http, base, model, mapping.PROMPT if is_mapping else PROMPT,
                                       evidence, 1200 if is_mapping else 350)
             graph = None
+            routing_question = ""
             if is_mapping:
-                citable = mapping.factual_turn_ids(turns)
+                citable = {t["id"] for t in workflow}
                 graph = mapping.parse_map({"nodes": obj["nodes"], "edges": []}, citable)
-                if graph["nodes"]:
+                if not graph["nodes"]:
+                    recheck = await complete_json(http, base, model, mapping.TASK_RECHECK, {"turns": workflow}, 700)
+                    graph["nodes"] = mapping.recover_tasks(recheck, workflow)
+                if len(graph["nodes"]) > 1:
                     transitions = await complete_json(http, base, model, mapping.EDGE_PROMPT,
-                                                      {"turns": turns, "nodes": graph["nodes"]}, 950)
+                                                      {"turns": workflow, "nodes": graph["nodes"]}, 950)
                     edges = transitions if isinstance(transitions, list) else transitions["edges"]
                     graph = mapping.parse_map({"nodes": graph["nodes"], "edges": edges}, citable)
-                    mapping.mark_branches(graph)
+                    splits = mapping.branch_points(graph)
+                    routing_question = mapping.apply_gateways(graph, splits, turns)
+                    mapping.prefer_direct_citations(graph, workflow)
             def valid_id(value):
-                return type(value) is int and value in ids
-            question = obj.get("question")
+                return type(value) is int and value in (citable if is_mapping else ids)
+            question = routing_question or obj.get("question")
             if is_mapping:
+                question = mapping.next_map_question(graph, question)
                 obj["steps"] = []
+                obj["action"] = mapping.promised_action(obj.get("action"), workflow)
                 if not isinstance(question, str) or not question.strip():
                     question = ("What happens after this step?" if graph["nodes"]
                                 else "Which workflow should we map, and what starts it?")
@@ -259,9 +277,9 @@ async def static(request):
 
 @web.middleware
 async def local_only(request, handler):
-    if request.host != "127.0.0.1:8746":
+    if request.host != f"127.0.0.1:{PORT}":
         raise web.HTTPForbidden()
-    if request.path.startswith("/api/") and request.headers.get("Origin") != "http://127.0.0.1:8746":
+    if request.path.startswith("/api/") and request.headers.get("Origin") != f"http://127.0.0.1:{PORT}":
         raise web.HTTPForbidden()
     response = await handler(request)
     response.headers["X-Frame-Options"] = "DENY"
@@ -278,4 +296,4 @@ def app():
 
 
 if __name__ == "__main__":
-    web.run_app(app(), host="127.0.0.1", port=8746, access_log=None)
+    web.run_app(app(), host="127.0.0.1", port=PORT, access_log=None)

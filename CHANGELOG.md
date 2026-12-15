@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.3.0](https://github.com/bodharma/belfort/releases/tag/v0.3.0) · 2026-12-15 15:23 UTC
+
+- Live process maps show exclusive and parallel BPMN gateways. When the customer leaves a route unclear, the rep sees a clarification question and the map keeps that route open.
+- Spoken corrections update the map and its Markdown handoff. The handoff links transitions to supporting turns and can ask who takes over after the last confirmed step.
+- Practice approval, parallel work or unclear routing from the [sales setup guide](setup.md#run-a-process-mapping-call).
+
 ## [v0.2.0](https://github.com/bodharma/belfort/releases/tag/v0.2.0) · 2026-12-15 14:41 UTC
 
 - Choose **Process mapping** to draft a workflow during a call. Steps are grouped by owner, with approval outcomes and return paths linked to transcript evidence.
