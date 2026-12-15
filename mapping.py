@@ -31,11 +31,20 @@ ROUTING_ONLY = re.compile(
     r"(?:independently|in parallel|at the same time|in sequence|in order)[.!]?$", re.I)
 
 
+# These utterances describe the sales conversation, not work performed on each shipment or order.
+DEMO_HANDOFF = re.compile(
+    r"^(?:for (?:the|this|that|our) (?:demo|prototype|sheet|example|sample|file|record),? (?:please )?(?:show|demonstrate)\b"
+    r"|(?:I|we)(?:['’]ll| will) (?:email|send|share|provide|bring|upload|forward)\b.*\b(?:sample|example|redacted|demo|prototype)\b"
+    r"|(?:yes|correct|exactly),? (?:the )?[\w -]{1,45} (?:decides|approves|owns it)[.!]?$)", re.I)
+PURE_REQUIREMENT = re.compile(r"^[^,;]+ must have (?:an? )?[\w -]{0,60}\b(?:truck|vehicle|certificate|licen[cs]e|permit|capacity|equipment)[.!]?$", re.I)
+
+
 def workflow_evidence(turns):
     # Keep assertion text and original source IDs; questions/hedges still exist in the rep transcript.
     rows = []
     for turn in turns:
-        factual = [s for s in statements(turn["text"]) if not HEDGE.search(s)]
+        factual = [s for s in statements(turn["text"]) if not HEDGE.search(s) and not DEMO_HANDOFF.search(s)
+                   and not (PURE_REQUIREMENT.fullmatch(s) and not re.search(r"\b(if|when|before|after|then|otherwise)\b", s, re.I))]
         # Streaming transcription can finalize a routing qualifier as a turn of its own.
         if len(factual) == 1 and (ROUTING_ONLY.fullmatch(factual[0])
                                   or factual[0].strip(" .!:").casefold() == "correction"):

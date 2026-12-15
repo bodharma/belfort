@@ -1,0 +1,6 @@
+[
+  {"topics": ["fleet", "carrier", "truck", "trucks", "dispatch"], "question": "Who decides whether to use the fleet or an outside carrier?"},
+  {"topics": ["invoice", "invoices", "billing"], "question": "Which check held the last invoice?"},
+  {"topics": ["tender", "bids", "bid"], "question": "What made one bid preferable for that lane?"},
+  {"topics": ["factory", "production", "capacity"], "question": "Which constraint changed the planner's last schedule?"}
+]

@@ -19,7 +19,7 @@ button{min-height:40px}
 .floating .liveBody{padding:.8rem 1rem}
 select{max-width:100%}#panelHint{max-width:48rem}
 /* On supported desktops live capture starts inside the floating companion. */
-.panel-available #start{display:none}
+#dock #start{display:none}
 
 .questionNav,.questionNav [role=group]{display:flex;align-items:center;gap:.45rem}
 .questionNav{justify-content:space-between}
@@ -35,3 +35,24 @@ select{max-width:100%}#panelHint{max-width:48rem}
 .mapPage{max-width:90rem}
 #mapSection header{gap:.65rem}
 .edgeLabel{font-size:10px;font-weight:600;fill:#654512}
+
+#repMemory details{margin:.4rem 0;padding:.3rem .6rem;font-size:.85rem}
+#memoryEvidence blockquote{margin:.5rem 0}
+#customer,#stage{font:inherit;max-width:14rem;padding:.45rem}
+.memoryActions{display:flex;gap:.45rem}
+.memoryActions button{font-size:.8rem;min-height:32px}
+.memoryActions [aria-pressed=true]{background:#e2eee6}
+#question.asked{text-decoration:line-through}
+#askedLog{text-decoration:line-through}
+
+.mapToggle{float:right;display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;margin-left:.5rem}.questionNav{clear:both}
+#setupCard{max-width:42rem;margin:2.5rem auto;padding:clamp(1.25rem,4vw,2.4rem)}
+#setupCard .controls{margin:1rem 0 1.4rem}
+#contextOptions,#settings{margin:0;border:0;border-top:1px solid #d6e0d7;border-radius:0;padding:.75rem 0}
+#settings summary{color:#425b50}
+#mapReview{margin:.5rem 0;padding:.4rem .65rem;font-size:.86rem}
+#mapReview label,#packEdits label{display:block;margin:.45rem 0}
+#mapReview select,#packEdits select{display:block;margin:0;max-width:100%}
+#pastFields,#priorText{white-space:pre-wrap;overflow-wrap:anywhere}
+.routeLabel{font-size:12px;font-weight:650;fill:#253d33;paint-order:stroke;stroke:#fafbf8;stroke-width:4px;stroke-linejoin:round}
+#mapUpdate{color:#33574c;font-size:.85rem;margin:.75rem 0 0}

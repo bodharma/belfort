@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belfort · From conversation to process map</title>
+<style>
+  :root{font:16px/1.5 system-ui,sans-serif;color:#193e34;background:#f6f7f1}
+  main{max-width:65rem;margin:2rem auto;padding:0 1rem}
+  h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.15}
+  video{display:block;width:100%;border-radius:.5rem;background:#102e29}
+  nav{display:flex;flex-wrap:wrap;gap:.5rem 1.3rem;margin:1rem 0}a{color:#145c49}
+</style>
+<main>
+<h1>From conversation to process map</h1>
+<video controls playsinline preload="auto" src="call-walkthrough.mp4" aria-label="Narrated and captioned Belfort demonstration"></video>
+<nav aria-label="Video chapters">
+<a href="#22">00:22 · Branch and loop</a>
+<a href="#39">00:39 · Parallel work</a>
+<a href="#59">00:59 · Unclear routing</a>
+<a href="#76">01:16 · BPMN export</a>
+<a href="#87">01:27 · Dispatch handoff</a>
+</nav>
+</main>
+<script>
+  const video = document.querySelector("video");
+  function seekToChapter() {
+    const time = Number(location.hash.slice(1));
+    if (video.readyState && Number.isFinite(time) && time >= 0 && time < video.duration) video.currentTime = time;
+  }
+  video.addEventListener("loadedmetadata", seekToChapter, {once:true});
+  window.addEventListener("hashchange", seekToChapter);
+  document.querySelector("nav").addEventListener("click", event => {
+    if (event.target.hash === location.hash) seekToChapter();
+  });
+</script>
+</html>

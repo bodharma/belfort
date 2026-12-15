@@ -15,6 +15,16 @@ class ProcessMapTest(unittest.TestCase):
                  "edges": edges + [edges[0], dict(edges[0], to=77), dict(edges[0], turn=True)]}
         self.assertEqual(parse_map(dirty, {1,2,3}), {"nodes":nodes, "edges":edges})
 
+    def test_sales_sample_and_map_feedback_are_not_operating_steps(self):
+        rows = [{"id":i,"text":t} for i,t in enumerate([
+            "Dispatch sends the manifest to the carrier each morning.",
+            "I will send a redacted dispatch sheet.",
+            "For that sheet, show which loads need an outside carrier.",
+            "Yes, the planner decides.",
+            "The carrier must have a refrigerated truck.",
+            "If the carrier is unavailable, the planner contacts dispatch."], 1)]
+        self.assertEqual([r["id"] for r in workflow_evidence(rows)], [1,6])
+
     def test_open_owner_and_no_inferred_connections(self):
         graph = parse_map({"nodes":[{"id":1,"label":"Log request","turn":1}], "edges":[]}, {1})
         self.assertEqual(graph["nodes"][0]["role"], "")
