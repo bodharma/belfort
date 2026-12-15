@@ -4,6 +4,10 @@ Belfort helps a sales rep discover which operations decision a customer wants to
 
 [Watch the demo](https://bodharma.github.io/belfort/) · [18 use-case guides](docs/guides/README.md) · [Architecture diagrams](docs/architecture.md) · [Planned features](docs/roadmap.md)
 
+<img src="docs/sell-me-this-pen.jpg" width="640" alt="A pinstriped wolf says, ‘Sell me this pen.’ The sales rep asks, ‘Sure. Who approves pen purchases?’">
+
+*A nod to Jordan Belfort’s pen pitch in [The Wolf of Wall Street](https://clip.cafe/the-wolf-of-wall-street-2013/sell-me-this-pen/).*
+
 ## AI Brain
 
 The live agent takes the customer’s words, identifies workflow steps and decisions, and proposes the rep’s next question. The local language model extracts the draft. Belfort checks its source turn IDs and routing before displaying the result. [Live inference code](ai_brain.py) · [Routing rules](mapping.py)
