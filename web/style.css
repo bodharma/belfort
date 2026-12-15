@@ -26,3 +26,12 @@ select{max-width:100%}#panelHint{max-width:48rem}
 .questionNav h2{margin:0}
 .questionNav button{min-width:40px;padding:0 .4rem;font-size:1.45rem;line-height:1}
 #position{font-variant-numeric:tabular-nums;font-size:.85rem}
+
+.mapScroll{max-width:100%;overflow:auto;border:1px solid #c9d7cd;border-radius:.4rem;background:white}
+.mapScroll svg{display:block;font-family:"Instrument Sans",system-ui,sans-serif}
+.nodeLabel,.laneTitle{font-size:12px;fill:#1b352f}
+.laneTitle{font-size:14px;font-weight:650}
+.nodeKind{font-size:10px;font-weight:700;fill:#435b50}
+.mapPage{max-width:90rem}
+#mapSection header{gap:.65rem}
+.edgeLabel{font-size:10px;font-weight:600;fill:#654512}

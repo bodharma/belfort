@@ -85,7 +85,24 @@ el("hold").onclick = () => setHeld(!held);
 const turns = [], events = [];
 let draft = {need:0, action:0, question:"", steps:[]};
 let prior = "", busy = false, change = 0, analyzed = -1, timer;
-let session;
+let session, mapChannel, mapToken;
+const callType = () => el("mode").value === "mapping" ? "mapping" : "discovery";
+el("mode").onchange = () => {
+  const mapping = callType() === "mapping";
+  el("mapSection").hidden = !mapping;
+  el("sequence").hidden = mapping;
+  if (mapping) WorkflowMap.render(el("repMap"), draft.map, citation);
+};
+el("shareMap").onclick = () => {
+  if (!mapChannel) {
+    mapToken = crypto.randomUUID();
+    mapChannel = new BroadcastChannel("belfort-map-" + mapToken);
+    mapChannel.onmessage = ({data}) => {
+      if (data.type === "ready") mapChannel.postMessage({type:"map", graph:draft.map});
+    };
+  }
+  window.open("/map.html#" + mapToken, "_blank", "noopener");
+};
 const overrides = {};
 const selected = key => overrides[key] ?? draft[key];
 const byId = id => turns.find(t => t.id === id);
@@ -103,6 +120,11 @@ function citation(id, short = false) {
 function renderDraft() {
   for (const key of ["need","action"]) el(key).replaceChildren(citation(selected(key)));
   showQuestion();
+  if (callType() === "mapping") {
+    WorkflowMap.render(el("repMap"), draft.map, citation);
+    if (mapChannel) mapChannel.postMessage({type:"map", graph:draft.map});
+    return;
+  }
   const steps = el("steps");
   steps.replaceChildren();
   for (const id of draft.steps) {
@@ -115,10 +137,10 @@ function renderDraft() {
   }
   if (!steps.childElementCount) steps.textContent = "Awaiting evidence of ordered steps.";
 }
-async function analyzeEvidence(rows) {
+async function analyzeEvidence(rows, mode = "discovery") {
   const evidence = rows.map(t => ({id:t.id, source:t.source, text:t.text.slice(0,1600)}));
   const response = await fetch("/api/analyze", {method:"POST", headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({turns:evidence, prior})});
+    body:JSON.stringify({turns:evidence, prior, mode})});
   if (!response.ok) throw Error("Draft unavailable. Refresh to retry. Transcript evidence is available.");
   return response.json();
 }
@@ -145,15 +167,22 @@ async function analyze() {
   el("analysis").textContent = "Updating from transcript evidence…";
   try {
     const retained = new Set([draft.need, draft.action, ...draft.steps, ...turns.slice(-18).map(t => t.id)]);
+    if (draft.map) {
+      for (const item of [...draft.map.nodes, ...draft.map.edges]) retained.add(item.turn);
+    }
     const rows = turns.filter(t => retained.has(t.id));
-    draft = await analyzeEvidence(rows);
-    if ((!session || session.finished) && hasOpenField()) {
+    draft = await analyzeEvidence(rows, callType());
+    if (callType() === "discovery" && (!session || session.finished) && hasOpenField()) {
       await recoverEarlyEvidence(turns.filter(t => !retained.has(t.id)), rows);
     }
     analyzed = revision; renderDraft();
     if (el("issue").textContent === "Question update unavailable.") issue();
     el("analysis").textContent = "Review the selected quotes and proposed order before sharing.";
-  } catch (e) { el("analysis").textContent = e.message; if (!el("issue").textContent) issue("Question update unavailable."); }
+  } catch (e) {
+    el("analysis").textContent = e.message;
+    if (!el("issue").textContent) issue("Question update unavailable.");
+    if (mapChannel) mapChannel.postMessage({type:"stale"});
+  }
   finally {
     busy = false;
     if (revision !== change) scheduleAnalysis();
@@ -195,6 +224,7 @@ function collect(s, stream) {
 async function start() {
   const s = {tracks:[], stopping:false}; session = s;
   const devices = (floating || window).navigator.mediaDevices;
+  el("mode").disabled = true;
   captureButtons(true); issue(); status("Choose the meeting tab and enable tab audio.");
 
   el("sample").disabled = el("start").disabled = el("first").disabled = true; el("stop").disabled = false;
@@ -236,11 +266,11 @@ async function start() {
       s.finished = true;
       release(s); el("stop").disabled = true; captureButtons(false);
       if (!s.ended) status("Connection closed. Review the transcript for missing speech.");
-      if (!turns.length) el("sample").disabled = el("start").disabled = el("first").disabled = false;
+      if (!turns.length) el("mode").disabled = el("sample").disabled = el("start").disabled = el("first").disabled = false;
       if (turns.length && (analyzed !== change || (turns.length > 18 && hasOpenField()))) scheduleAnalysis();
     };
   } catch (e) {
-    release(s); captureButtons(false); status(e.message); el("sample").disabled = el("start").disabled = el("first").disabled = false; el("stop").disabled = true;
+    release(s); captureButtons(false); status(e.message); el("mode").disabled = false; el("sample").disabled = el("start").disabled = el("first").disabled = false; el("stop").disabled = true;
   }
 }
 const md = text => String(text).replace(/[\\`*_{}\[\]()#+.!<>|~-]/g, "\\$&").replace(/\r?\n/g," ");
@@ -250,7 +280,8 @@ function exportNote() {
     "**Need** — " + claim(selected("need")),"","**Agreed action** — " + claim(selected("action")),"",
     "**Suggested next question** — " + md(questions[questionIndex] || "Open"),"","## Reported workflow",""];
   if (analyzed !== change) lines.push("Draft review pending for the latest evidence.","");
-  lines.push(...(draft.steps.length ? draft.steps.map((id,i) => (i+1) + ". " + claim(id)) : ["Order open."]));
+  if (callType() === "mapping") lines.push(...WorkflowMap.markdown(draft.map, md));
+  else lines.push(...(draft.steps.length ? draft.steps.map((id,i) => (i+1) + ". " + claim(id)) : ["Order open."]));
   lines.push("","## Capture events","", ...events.map(e => "- " + md(e)), "", "## Transcript evidence","");
   for (const t of turns) lines.push("### turn-" + t.id,"",time(t.at) + " · " + t.source + " · " + t.provider,"",md(t.text),"");
   const url = URL.createObjectURL(new Blob([lines.join("\n")], {type:"text/markdown"}));
@@ -270,7 +301,10 @@ el("prior").onchange = async e => {
   showQuestion();
   change++; if (turns.length) scheduleAnalysis();
 };
-window.addEventListener("pagehide", () => stop(session));
+window.addEventListener("pagehide", () => {
+  stop(session);
+  if (mapChannel) { mapChannel.postMessage({type:"closed"}); mapChannel.close(); }
+});
 
 for (const [id, key] of [["fixNeed","need"], ["fixAction","action"]]) {
   const menu = el(id);
@@ -283,11 +317,17 @@ for (const [id, key] of [["fixNeed","need"], ["fixAction","action"]]) {
   };
 }
 el("sample").onclick = () => {
+  el("mode").disabled = true;
   el("sample").disabled = el("start").disabled = el("first").disabled = true;
   if (!floating && "documentPictureInPicture" in window) void openPanel();
   status("Sample call · capture off");
   events.push("Synthetic example. No audio captured.");
-  const example = [
+  const example = callType() === "mapping" ? [
+    ["Meeting audio","The requester submits a purchase request to the manager."],
+    ["Meeting audio","The manager reviews the submitted request and decides whether to approve or reject it."],
+    ["Meeting audio","If approved, Finance pays the vendor."],
+    ["Meeting audio","If rejected, the requester revises the request and sends it back to the manager for the same review."]
+  ] : [
     ["Meeting audio","We lose the approval date whenever a request moves between teams."],
     ["Meeting audio","First the coordinator logs the request."],
     ["Meeting audio","Then a manager approves it."],
