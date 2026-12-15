@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.6.0](https://github.com/bodharma/belfort/releases/tag/v0.6.0) · 2026-12-15 18:06 UTC
+
+- Choose Local model or OpenRouter for live questions, process mapping and post-call handoffs. New workspaces start with Claude Sonnet 5.5 via OpenRouter. Reps can save and replace OpenRouter, AssemblyAI and Deepgram keys in Settings.
+
 ## [v0.5.0](https://github.com/bodharma/belfort/releases/tag/v0.5.0) · 2026-12-15 17:29 UTC
 
 - Receive a cited company passage and an earlier customer quote from a paraphrased live question. The rep can see how the local model turns that evidence into a follow-up.

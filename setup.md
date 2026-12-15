@@ -1,8 +1,10 @@
 # Set up Belfort for a sales call
 
-Open [Belfort on your laptop](http://127.0.0.1:8746/) in **desktop Chrome**. Bookmark the page. If it does not open, ask your technical teammate to start Belfort and its local model on your laptop. On a new laptop, send them the [technical setup guide](TECHNICAL.md) first.
+Open [Belfort on your laptop](http://127.0.0.1:8746/) in **desktop Chrome**. Bookmark the page. If it does not open, ask your technical teammate to start Belfort on your laptop. On a new laptop, send them the [technical setup guide](TECHNICAL.md) first.
 
 [Watch a guide for your task](docs/guides/README.md) or [watch the full walkthrough](README.md#see-belfort-in-action).
+
+Before your first call, open **Settings**. Paste your **OpenRouter**, **AssemblyAI** and **Deepgram** API keys and click **Save** beside each. **Configured** means a key is available on this laptop. New workspaces use **Claude Sonnet 5.5 via OpenRouter** for questions, the process map and handoff. This sends transcript excerpts, relevant customer history, prior handoffs and cited company passages to the cloud. Choose **Local model** for on-device analysis. Your browser remembers that choice. Choose the first transcription provider below it. Belfort uses the other if the first fails. [Watch the settings guide](docs/guides/model-provider.mp4?raw=true)
 
 ## Run a meeting
 

@@ -77,7 +77,7 @@ window.BelfortTeam = (() => {
     ui.el("knowledgePanel").hidden=false;
     state.textContent="Looking up company topics…";
     try {
-      const result=await load("knowledge",{topic:text.slice(-1600),customer:account,mode:ui.mode(),stage:ui.el("stage").value});
+      const result=await load("knowledge",{topic:text.slice(-1600),llm_provider:ui.el("llmProvider").value,customer:account,mode:ui.mode(),stage:ui.el("stage").value});
       if (account!==ui.el("customer").value.trim()) return;
       // Late results can add earlier topics, but cannot replace the active turn.
       for (const item of result.topics) {
