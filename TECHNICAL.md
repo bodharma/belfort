@@ -4,13 +4,13 @@ Run Belfort on the sales laptop. Chrome captures the microphone and the selected
 
 ## Provision a laptop
 
-1. **Install the prerequisites.** Use desktop Chrome, Git (or download and extract the tagged source ZIP), and uv. Belfort requires Python 3.11 or newer. The launch command below lets uv provision Python and the application dependency. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [Tagged source](https://github.com/bodharma/belfort/releases/tag/v0.1.0)
+1. **Install the prerequisites.** Use desktop Chrome, Git (or download and extract the tagged source ZIP), and uv. Belfort requires Python 3.11 or newer. The launch command below lets uv provision Python and the application dependency. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [Tagged source](https://github.com/bodharma/belfort/releases/tag/v0.2.0)
 2. **Start the local model.** Serve one loaded instruction model on `http://127.0.0.1:8081/v1`. Belfort uses the first model returned by `GET /models` and sends `POST /chat/completions`. Both sample and live calls need this service. One setup option is to download and load an instruction model in LM Studio, then run `lms server start --bind 127.0.0.1 --port 8081`. Visit [the local model list](http://127.0.0.1:8081/v1/models) and check that it contains the intended model ID. [LM Studio server settings](https://lmstudio.ai/docs/cli/serve/server-start)
 3. **Supply both transcription keys for live calls.** Set `ASSEMBLYAI_API_KEY` and `DEEPGRAM_API_KEY` in the server process environment through your credential manager. Alternatively, put those two `NAME=value` entries in a user-private file outside the checkout and pass its path via uv’s `--env-file` option before `python server.py`. Sample calls need neither key. AssemblyAI uses two streaming sessions, one per source. Deepgram uses one two-channel stream with `mip_opt_out=true`. Confirm the AssemblyAI account’s training opt-out if zero content retention is required. [AssemblyAI retention](https://support.assemblyai.com/articles/2240096256-does-assemblyai-offer-zero-data-retention) · [Deepgram retention](https://developers.deepgram.com/trust-security/your-data)
 4. **Start Belfort.** Run the commands below from a terminal. If you extracted a ZIP, open a terminal in the extracted folder and run only the last command. Keep the model and Belfort running throughout calls. After a laptop restart, start both again.
 
 ```sh
-git clone --branch v0.1.0 https://github.com/bodharma/belfort.git
+git clone --branch v0.2.0 https://github.com/bodharma/belfort.git
 cd belfort
 uv run --no-project --python 3.11 --with-requirements requirements.txt python server.py
 ```
@@ -27,7 +27,13 @@ The live trial used macOS, desktop Chrome, Google Meet and AssemblyAI. Deepgram 
 
 ## Agent behavior
 
-The local model gets the latest 18 turns, earlier selected evidence and an explicitly imported prior summary. It returns turn IDs for the need, action and ordered steps, plus a question and optional alternatives. The server checks returned IDs against the supplied turns. After the call, unresolved need or action fields get a second pass over earlier evidence. The rep can correct a source before export. The current workflow map supports a sequence of cited steps. Team-wide history and automatic learning across calls are outside this version.
+The local model gets the latest 18 turns, earlier selected evidence and an explicitly imported prior summary. It returns turn IDs for the need, action and ordered steps, plus a question and optional alternatives. The server checks returned IDs against the supplied turns. After the call, unresolved need or action fields get a second pass over earlier evidence. The rep can correct a source before export. In discovery mode the handoff shows a sequence of cited steps. Team-wide history and automatic learning across calls are outside this version.
+
+## Mapping calls
+
+Choose **Process mapping** before capture. The first model request extracts steps, roles, evidence IDs and a clarification question. A second request infers directed connections using those steps and the same transcript. The server discards dangling connections and unknown evidence IDs. It retains up to 12 steps and 20 connections per draft; later updates include the turns supporting the previous map alongside recent conversation. An empty role appears as **Owner open**. A step with several outgoing routes appears as a branch.
+
+The rep workspace shows citations. **Open customer map** opens a presentation tab on the same laptop. A per-workspace browser channel delivers only the draft graph and its update state to that tab. Markdown export includes a Mermaid diagram plus an evidence list for readers without diagram support. The map is a draft for human review; formal BPMN interchange is outside this version.
 
 ## Tests and releases
 
@@ -35,7 +41,7 @@ Run from the checkout. The UI tests also require Node.js with the built-in test 
 
 ```sh
 uv run --no-project --python 3.11 --with-requirements requirements.txt python -m unittest -v
-node --test test_handoff.mjs
+node --test test_handoff.mjs test_map.mjs
 ```
 
 For each release, record the version, UTC timestamp and user-visible changes in [CHANGELOG.md](CHANGELOG.md). Create an annotated tag named `vMAJOR.MINOR.PATCH` on the tested release commit, push that tag and use it for the GitHub release. Update the versioned download and clone instructions above when the supported version changes.
