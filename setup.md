@@ -2,7 +2,7 @@
 
 Open [Belfort on your laptop](http://127.0.0.1:8746/) in **desktop Chrome**. Bookmark the page. If it does not open, ask your technical teammate to start Belfort and its local model on your laptop. On a new laptop, send them the [technical setup guide](TECHNICAL.md) first.
 
-[Watch the short walkthrough before your first call.](README.md#see-belfort-in-action)
+[Watch a guide for your task](docs/guides/README.md) or [watch the full walkthrough](README.md#see-belfort-in-action).
 
 ## Run a meeting
 
@@ -10,9 +10,17 @@ Open [Belfort on your laptop](http://127.0.0.1:8746/) in **desktop Chrome**. Boo
 2. **Get verbal agreement** to transcribe. Click **Start capture** in the floating panel. In Chrome’s picker, select the meeting **tab**, turn on **Share tab audio**, then click **Share**. Allow microphone access. Headphones help keep the two sides separate.
 3. **Stay in the meeting.** Wait for **Live** in the panel. Read the suggested question or use **‹ / ›** to see alternatives. **Hold question** keeps it in view. **Resume updates** follows the latest suggestion. Open **Earlier calls** in the panel for matching quotes. Use **Topic** to revisit an earlier subject. A question spoken word for word is marked asked. For a paraphrase, click **Mark asked**. Click **Useful question** when a suggestion helps. If presenting, share only the customer map tab.
 4. **Click Stop capture**, then **Review handoff**. Check the **Solutions Manager context pack**. Follow the quotes for the decision, rule, sample, owner and demo result. Use **Correct a source** to change a citation. Leave an unknown answer **Open**.
-5. Click **Save to customer history** after reviewing. On this laptop, enter the same customer ID and choose **Open the last context pack**. To hand off to another laptop, choose **Save Markdown handoff** and pass the file through your usual channel.
+5. Click **Save to customer history** after reviewing. On this laptop, enter the same customer ID and choose **Open the last context pack**. On a shared team workspace, the next rep gets the saved handoff when they select the same account. For a file handoff, choose **Save Markdown handoff** and pass the file through your usual channel.
 
 If you hear the customer but only your own words appear, stop capture and reselect the meeting tab with **Share tab audio** enabled. If the panel reports an interruption, check the handoff for missing speech.
+
+## Calls on the team calendar
+
+When your workspace is connected, open Belfort before the call. A single current or imminent meeting with an identified customer loads its history. If meetings overlap, choose yours under **Scheduled call**. Check the customer name before capturing.
+
+During the call, Belfort looks up what the customer just said. **Company sources found** shows related company guidance and, when available, a quote from this customer’s earlier meeting. Select a keyword to see the company passage, its document and line, and a suggested question. **Follow conversation** resumes the latest topic. The customer's map stays separate. After the call, choose **Save to customer history** so the next rep can pick it up.
+
+Under **Add customer or prior handoffs → Team discovery report**, compare how often reps asked or marked displayed questions useful in two consecutive weeks. Under **Related meetings**, read the quoted lines or turns for the selected customer. A cross-account finding shows only this customer’s evidence.
 
 ## When the customer explains a workflow
 

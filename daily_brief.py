@@ -70,6 +70,12 @@ def write_day(day):
             write_brief(customer, day)
         except (OSError, ValueError, KeyError, TypeError, IndexError):
             failed += 1
+    if not failed and any(library_path().glob("customer-*.calls")):
+        from team_knowledge import write_report
+        try:
+            write_report(day)
+        except (OSError, ValueError, KeyError, TypeError, IndexError):
+            failed += 1
     if failed:
         logging.warning("Daily brief failed for %d local customer folders.", failed)
     return failed

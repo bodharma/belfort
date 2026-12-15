@@ -6,6 +6,7 @@
 <section id="setupCard" aria-labelledby="setupTitle"><h2 id="setupTitle">Before the call</h2>
 <p id="panelHint">Keep your next question beside the meeting. Start listening after everyone agrees.</p>
 <div class="controls"><button id="float">Open call panel</button></div>
+<div id="meetingPicker" hidden><label>Scheduled call <select id="meetingSelect"></select></label><p id="meetingStatus" role="status"></p></div>
 <details id="contextOptions"><summary>Add customer or prior handoffs</summary>
 <p><label>Customer ID <input id="customer" maxlength="96" placeholder="Customer ID or domain" autocomplete="off"></label>
 <label>Stage <input id="stage" maxlength="80" placeholder="Optional"></label></p>
@@ -13,6 +14,7 @@
 <details id="pastPack" hidden><summary>Open the last context pack</summary><pre id="pastFields"></pre><div id="pastMap"></div></details>
 <details id="compareCalls" hidden><summary>Compare this need with earlier calls</summary>
 <div id="callComparison" aria-live="polite"></div></details>
+<details id="teamReport"><summary>Team discovery report</summary><pre id="teamNumbers"></pre></details>
 <p><label>Prior handoffs <input type="file" id="prior" multiple accept=".md,text/markdown"></label><br><small>Select up to 8 Markdown handoffs for this customer.</small></p><pre id="priorText"></pre></details>
 <details id="settings"><summary>Settings</summary><p><label>First transcription provider
 <select id="first"><option>AssemblyAI</option><option>Deepgram</option></select></label></p>
@@ -25,6 +27,7 @@
 <span id="position"></span><button id="nextQ" aria-label="Next question" title="Next question">›</button></div></div><p id="question" aria-live="polite" aria-atomic="true">Waiting for the conversation.</p>
 <div id="repMemory" hidden><details id="memoryDetails"><summary id="memoryStatus">Customer history</summary><label id="topicPicker" hidden>Topic <select id="historyTopic"><option value="">Follow live conversation</option></select></label><div id="memoryEvidence"></div></details>
 <div class="memoryActions"><button id="asked" aria-pressed="false">Mark asked</button><button id="helpful" aria-pressed="false">Useful question</button></div><small id="askedLog"></small></div>
+<details id="knowledgePanel" hidden><summary id="knowledgeStatus">Company knowledge</summary><div id="topicNodes" role="group" aria-label="Conversation topics"></div><div id="topicSource"></div></details>
 <p id="mapUpdate" hidden></p>
 <p id="issue" role="status" hidden></p></div>
 <div class="panelBar"><button id="hold" aria-pressed="false" disabled>Hold question</button>
@@ -43,4 +46,4 @@
 <div id="sequence"><h3>Reported workflow</h3><div id="steps">Awaiting evidence of ordered steps.</div></div>
 <p id="analysis" role="status"></p><div class="controls"><button id="refresh" disabled>Refresh draft</button><label id="lateCustomer" hidden>Save under customer <input id="saveCustomer" maxlength="96" placeholder="Customer ID or domain"></label><button id="saveHistory" hidden>Save to customer history</button><span id="saveStatus" role="status"></span><button id="saveBpmn" hidden>Download BPMN map</button><button id="save" disabled>Save Markdown handoff</button></div></section>
 <details id="transcript" hidden><summary>Transcript evidence</summary><ol id="turns"></ol></details>
-</main><script src="/map.js"></script><script type="module" src="/app.js"></script></html>
+</main><script src="/map.js"></script><script src="/team.js"></script><script type="module" src="/app.js"></script></html>

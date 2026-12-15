@@ -56,3 +56,11 @@ select{max-width:100%}#panelHint{max-width:48rem}
 #pastFields,#priorText{white-space:pre-wrap;overflow-wrap:anywhere}
 .routeLabel{font-size:12px;font-weight:650;fill:#253d33;paint-order:stroke;stroke:#fafbf8;stroke-width:4px;stroke-linejoin:round}
 #mapUpdate{color:#33574c;font-size:.85rem;margin:.75rem 0 0}
+#topicNodes{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}
+#topicNodes button{font-size:.8rem;min-height:32px;background:#f0f2ef}
+#topicNodes button[data-found=true]{background:#e2f1e7}
+#topicNodes button[aria-pressed=true]{outline:2px solid #286650}
+#topicSource blockquote{margin:.5rem 0}
+#teamNumbers{white-space:pre-wrap}
+
+.pendingTopic{font-size:.8rem;color:#59635c}.askedTopic{text-decoration:line-through}

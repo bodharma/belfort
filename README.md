@@ -2,9 +2,23 @@
 
 Belfort helps a sales rep discover which operations decision a customer wants to automate. A Solutions Manager receives the workflow, the rules the customer described, and a real example to test in a demo.
 
+[Watch the demo](https://bodharma.github.io/belfort/) · [18 use-case guides](docs/guides/README.md) · [Architecture diagrams](docs/architecture.md) · [Planned features](docs/roadmap.md)
+
+## AI Brain
+
+The live agent takes the customer’s words, identifies workflow steps and decisions, and proposes the rep’s next question. The local language model extracts the draft. Belfort checks its source turn IDs and routing before displaying the result. [Live inference code](ai_brain.py) · [Routing rules](mapping.py)
+
+When the customer mentions chilled freight, the knowledge lookup retrieves a passage from the dispatch guide. Belfort uses a prepared question if the passage has one. Otherwise, it asks the local model to write a question using that passage and the customer’s words. A daily job uses rep feedback to rank eligible prepared questions for future calls. [Knowledge lookup and ranking](team_knowledge.py) · [Worked example and test commands](TECHNICAL.md#ai-brain)
+
+An independent archive worker indexes approved company documents and past meeting transcripts on a daily schedule. During a call, related wording can bring up a policy and a quote from the same customer’s previous meeting. Both carry source references in the private rep panel. [Service setup](TECHNICAL.md#run-the-archive-service)
+
+## Try the team workflow locally
+
+From the development checkout, run `uv run --no-project --python 3.11 --with-requirements requirements.txt python team_demo.py`. Open the [first rep workspace](http://127.0.0.1:8761/) and the [second rep workspace](http://127.0.0.1:8762/). Each receives its own scheduled meeting and reads reviewed handoffs through the same local data-lake API. The calendar, company guide and customer records are synthetic. Ctrl-C removes the demo data. For a full call replay without audio credentials, see [the browser acceptance check](TECHNICAL.md#verify-the-two-rep-workflow).
+
 ## See Belfort in action
 
-[Watch the narrated walkthrough · 1 min 49 sec](docs/call-walkthrough.mp4?raw=true)
+[Watch the narrated walkthrough · 3 min 17 sec](docs/call-walkthrough.mp4?raw=true)
 
 | Jump to | What to watch |
 |---|---|
@@ -12,6 +26,12 @@ Belfort helps a sales rep discover which operations decision a customer wants to
 | [00:39 · Parallel work](docs/call-walkthrough.mp4?raw=true#t=39) | Finance and Operations work independently. A spoken correction changes the diagram to payment first, shipping second. |
 | [00:59 · An unclear rule](docs/call-walkthrough.mp4?raw=true#t=59) | Belfort leaves the route open and suggests a question the rep can ask. |
 | [01:16 · The handoff](docs/call-walkthrough.mp4?raw=true#t=76) | Open the exported process in a BPMN modeler. A fleet-dispatch example shows the decision, operating rule, sample owner and expected demo result. |
+| [01:49 · Private company lookup](docs/call-walkthrough.mp4?raw=true#t=109.25) | A chilled-load question brings up the dispatch rule and its source. Belfort tracks the question when the rep asks it aloud. |
+| [02:03 · A second rep](docs/call-walkthrough.mp4?raw=true#t=123) | The scheduled meeting selects the customer and loads the first rep’s saved handoff. |
+| [02:15 · Team feedback](docs/call-walkthrough.mp4?raw=true#t=135) | Compare two weeks of question usage, then see feedback change the top question in a separate replay. |
+| [02:34 · Inside the AI Brain](docs/call-walkthrough.mp4?raw=true#t=154) | See the customer’s words, the company passage, and the question the local model generated. |
+| [02:50 · Semantic archive](docs/call-walkthrough.mp4?raw=true#t=170) | A paraphrase retrieves a policy and a quote from the same customer’s previous meeting. |
+| [03:03 · Related meetings](docs/call-walkthrough.mp4?raw=true#t=183.29) | Two accounts describe delayed approval in different words. The archive report cites both meetings. |
 
 ![A rejected purchase request loops back to the same review. Parallel work changes to a sequence after a correction. The rep receives a cited handoff.](docs/call-walkthrough.gif)
 
